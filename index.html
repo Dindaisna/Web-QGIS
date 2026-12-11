@@ -9,7 +9,6 @@
 </head>
 <body>
 
-    <!-- Navbar Biru -->
     <header class="top-blue-header" id="mainNavbar">
         <div class="brand-area">
             <div class="brand-logo">PG</div>
@@ -18,6 +17,8 @@
                 <div class="brand-tag">Kabupaten Banjarnegara</div>
             </div>
         </div>
+
+        <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Buka Menu">☰</button>
 
         <nav class="main-nav" id="topNavMenu">
             <a href="#beranda" data-nav="beranda" class="active">Beranda</a>
@@ -30,6 +31,7 @@
             </div>
 
             <a href="#peta-section" data-nav="peta-kecamatan" id="navPetaKecamatan">Peta Kecamatan</a>
+            <a href="#infografis-section" data-nav="infografis">Infografis</a>
             <a href="#tentang-section" data-nav="tentang">Tentang</a>
         </nav>
     </header>
@@ -41,10 +43,11 @@
         <div class="hero-center-box">
             <h1>Selamat Datang</h1>
             <h2>Sistem Informasi & Peta Kecamatan Punggelan</h2>
-            <p>Portal informasi kewilayahan, data kependudukan, visi misi, dan peta spasial 17 wilayah di Kecamatan Punggelan, Kabupaten Banjarnegara</p>
+            <p>Portal informasi kewilayahan, data kependudukan, infografis, visi misi, dan peta spasial 17 wilayah di Kecamatan Punggelan, Kabupaten Banjarnegara</p>
             <div class="hero-cta-row">
                 <a href="#peta-section" id="ctaPetaKecamatan" class="btn-hero-blue">Buka Peta Kecamatan</a>
-                <a href="#profil-umum-box" class="btn-hero-glass">Lihat Gambaran & Visi Misi</a>
+                <a href="#infografis-section" class="btn-hero-glass">Lihat Infografis</a>
+                <a href="#profil-umum-box" class="btn-hero-glass">Gambaran & Visi Misi</a>
             </div>
         </div>
 
@@ -192,7 +195,6 @@
                     <p id="measureResult" class="measure-text">Pilih mode ukur lalu klik titik-titik di peta.</p>
                 </div>
 
-                <!-- Detail Info Tetap Muncul di Bawah Tanpa Menghilangkan Kontrol di Atas -->
                 <div class="card-box" id="infoPanel">
                     <h3>Detail Info</h3>
                     <p class="placeholder-text">
@@ -209,7 +211,44 @@
         </div>
     </section>
 
-    <!-- 3. TENTANG -->
+    <!-- 3. INFOGRAFIS DATA -->
+    <section id="infografis-section" class="section-block">
+        <div class="section-head">
+            <h2>Infografis Data Kecamatan Punggelan</h2>
+            <p>Tempat khusus rekap penduduk, luas wilayah, RT/RW, dan grafik perbandingan antar-kelurahan dari QGIS</p>
+        </div>
+
+        <div class="info-summary-row">
+            <div class="summary-box">
+                <small>Total Wilayah Terdata</small>
+                <strong id="infoTotalWilayah">17</strong>
+            </div>
+            <div class="summary-box">
+                <small>Total Penduduk</small>
+                <strong id="infoTotalPenduduk">-</strong>
+            </div>
+            <div class="summary-box">
+                <small>Total Luas Wilayah</small>
+                <strong id="infoTotalLuas">-</strong>
+            </div>
+            <div class="summary-box">
+                <small>Variabel Grafik Aktif</small>
+                <strong id="infoVariabelAktif">-</strong>
+            </div>
+        </div>
+
+        <div class="infografis-card">
+            <div class="infografis-toolbar">
+                <label for="chartFieldSelect" class="field-label" style="margin:0;">Pilih Variabel Infografis:</label>
+                <select id="chartFieldSelect" class="select-input" style="max-width:260px;"></select>
+            </div>
+            <div class="infografis-chart-wrap">
+                <canvas id="desaChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. TENTANG -->
     <section id="tentang-section" class="section-block">
         <div class="section-head">
             <h2>Tentang Kecamatan Punggelan</h2>
@@ -235,13 +274,14 @@
                     Halaman ini dirancang untuk memudahkan akses informasi spasial Kecamatan Punggelan. Menu <strong>Peta Kelurahan</strong> mengarahkan langsung ke salah satu dari 17 wilayah kelurahan, sedangkan menu <strong>Peta Kecamatan</strong> menampilkan cakupan kecamatan secara menyeluruh.
                 </p>
                 <p style="margin-top: 10px;">
-                    Apabila file GeoJSON hasil ekspor QGIS (<code>batas_desa.geojson</code>, <code>fasilitas.geojson</code>, dan <code>jalan.geojson</code>) ditempatkan pada folder <code>data/</code>, sistem akan otomatis membaca data dan atribut terbaru dari QGIS.
+                    Apabila file GeoJSON hasil ekspor QGIS (<code>batas_desa.geojson</code>, <code>fasilitas.geojson</code>, dan <code>jalan.geojson</code>) ditempatkan pada folder <code>data/</code>, sistem akan otomatis membaca data, grafik infografis, dan atribut terbaru dari QGIS.
                 </p>
             </div>
         </div>
     </section>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

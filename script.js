@@ -44,7 +44,6 @@ L.control.layers({
     "Mode Gelap": darkMap
 }).addTo(map);
 
-// Normalisasi nama wilayah agar cocok dengan berbagai kolom GeoJSON QGIS
 function samakanNamaWilayah(raw) {
     const bersih = String(raw || '')
         .replace(/^(desa|kelurahan|kel\.|ds\.)\s+/i, '')
@@ -91,14 +90,22 @@ function ambilNamaDesa(props = {}) {
     return 'Wilayah';
 }
 
-// State Global
 let geojsonDesaRaw = null;
 let geojsonFasilitasRaw = null;
 let geojsonGarisRaw = null;
 let selectedField = "";
 let fieldRange = { min: 0, max: 1 };
 let daftarLayerWilayah = [];
+let desaChartInstance = null;
 const labelGroup = L.layerGroup().addTo(map);
+
+const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+const topNavMenu = document.getElementById('topNavMenu');
+
+mobileMenuToggle?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    topNavMenu.classList.toggle('mobile-open');
+});
 
 const btnPetaKelurahan = document.getElementById('btnPetaKelurahan');
 const menu17Kelurahan = document.getElementById('menu17Kelurahan');
@@ -111,6 +118,7 @@ DAFTAR_17_KELURAHAN.forEach(nama => {
     itemBtn.textContent = nama;
     itemBtn.addEventListener('click', () => {
         menu17Kelurahan.classList.remove('show');
+        topNavMenu.classList.remove('mobile-open');
         arahkanKeKelurahan(nama);
     });
     menu17Kelurahan.appendChild(itemBtn);
@@ -200,6 +208,7 @@ document.querySelectorAll('.main-nav a').forEach(link => {
         document.querySelectorAll('.main-nav a').forEach(a => a.classList.remove('active'));
         btnPetaKelurahan.classList.remove('active');
         link.classList.add('active');
+        topNavMenu.classList.remove('mobile-open');
 
         if (link.id === 'navPetaKecamatan') {
             setModePetaKecamatan();
@@ -405,10 +414,11 @@ function renderDaftarDesa() {
     });
 }
 
-function updateInfoUmumBeranda(geojson) {
+function updateDataDanInfografis(geojson) {
     if (!geojson || !geojson.features) return;
     const total = geojson.features.length;
     document.getElementById('kpiKelurahan').textContent = total;
+    document.getElementById('infoTotalWilayah').textContent = total;
     document.getElementById('statJumlahDesa').textContent = `${total} Wilayah`;
 
     let sumPdd = 0;
@@ -418,8 +428,8 @@ function updateInfoUmumBeranda(geojson) {
 
     geojson.features.forEach(f => {
         const p = f.properties || {};
-        const pddVal = Number(p.PENDUDUK ?? p.penduduk);
-        if (!isNaN(pddVal) && (p.PENDUDUK !== undefined || p.penduduk !== undefined)) {
+        const pddVal = Number(p.PENDUDUK ?? p.JUMLAH_PENDUDUK ?? p.penduduk);
+        if (!isNaN(pddVal) && (p.PENDUDUK !== undefined || p.JUMLAH_PENDUDUK !== undefined || p.penduduk !== undefined)) {
             sumPdd += pddVal;
             adaPdd = true;
         }
@@ -430,23 +440,76 @@ function updateInfoUmumBeranda(geojson) {
         }
     });
 
-    document.getElementById('kpiPenduduk').textContent = adaPdd ? sumPdd.toLocaleString('id-ID') : "Data QGIS";
-    document.getElementById('kpiLuas').textContent = adaLuas ? `${sumLuas.toLocaleString('id-ID')} Ha` : "Data QGIS";
+    const teksPdd = adaPdd ? sumPdd.toLocaleString('id-ID') : "Data QGIS";
+    const teksLuas = adaLuas ? `${sumLuas.toLocaleString('id-ID')} Ha` : "Data QGIS";
+
+    document.getElementById('kpiPenduduk').textContent = teksPdd;
+    document.getElementById('kpiLuas').textContent = teksLuas;
+    document.getElementById('infoTotalPenduduk').textContent = teksPdd;
+    document.getElementById('infoTotalLuas').textContent = teksLuas;
 }
+
+function renderGrafikInfografis(field) {
+    if (!geojsonDesaRaw || !field || typeof Chart === 'undefined') return;
+    document.getElementById('infoVariabelAktif').textContent = field;
+
+    const labels = geojsonDesaRaw.features.map(f => ambilNamaDesa(f.properties));
+    const values = geojsonDesaRaw.features.map(f => Number(f.properties[field]) || 0);
+
+    const ctx = document.getElementById('desaChart').getContext('2d');
+    if (desaChartInstance) desaChartInstance.destroy();
+
+    desaChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: field,
+                data: values,
+                backgroundColor: '#1d4ed8',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { font: { size: 10 } } },
+                y: { ticks: { font: { size: 11 } } }
+            }
+        }
+    });
+}
+
+document.getElementById('chartFieldSelect').addEventListener('change', (e) => {
+    renderGrafikInfografis(e.target.value);
+});
 
 function isiDropdownKolomAngka(geojson) {
     const attrSelect = document.getElementById('attrSelect');
+    const chartSelect = document.getElementById('chartFieldSelect');
     attrSelect.innerHTML = '<option value="">-- Warna Standar --</option>';
+    chartSelect.innerHTML = '';
+
     if (!geojson || !geojson.features || !geojson.features.length) return;
     const sampleProps = geojson.features[0].properties || {};
+    const numericKeys = [];
 
     Object.keys(sampleProps).forEach(key => {
         if (key === '_idx') return;
         const hasNumeric = geojson.features.some(f => f.properties && !isNaN(Number(f.properties[key])) && f.properties[key] !== "" && f.properties[key] !== null);
         if (hasNumeric) {
+            numericKeys.push(key);
             attrSelect.innerHTML += `<option value="${key}">${key}</option>`;
+            chartSelect.innerHTML += `<option value="${key}">${key}</option>`;
         }
     });
+
+    if (numericKeys.length > 0) {
+        renderGrafikInfografis(numericKeys[0]);
+    }
 }
 
 document.getElementById('attrSelect').addEventListener('change', (e) => {
@@ -535,7 +598,7 @@ function terapkanDataWilayah(data, dariQGIS) {
     layerDesa.addData(data);
     isiDropdownKolomAngka(data);
     renderDaftarDesa();
-    updateInfoUmumBeranda(data);
+    updateDataDanInfografis(data);
 
     if (dariQGIS) {
         document.getElementById('statusSumber').textContent = "Data QGIS Aktif";
