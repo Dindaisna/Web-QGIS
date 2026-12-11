@@ -9,7 +9,7 @@
 </head>
 <body>
 
-    <!-- Navbar Biru Khas WebGIS -->
+    <!-- Navbar Biru -->
     <header class="top-blue-header" id="mainNavbar">
         <div class="brand-area">
             <div class="brand-logo">PG</div>
@@ -34,7 +34,7 @@
         </nav>
     </header>
 
-    <!-- 1. BERANDA: Info Umum, RT/RW, Luas, Penduduk, Gambaran Umum, Visi & Misi -->
+    <!-- 1. BERANDA -->
     <section id="beranda" class="hero-blue">
         <div class="hero-blue-overlay"></div>
 
@@ -48,7 +48,6 @@
             </div>
         </div>
 
-        <!-- Widget Kunjungan Pojok Kiri Bawah -->
         <div class="visit-box" id="visitBox">
             <div class="visit-box-head" id="visitToggle">
                 <span>📋 Kunjungan</span>
@@ -61,7 +60,7 @@
         </div>
     </section>
 
-    <!-- Ringkasan Angka Utama + Gambaran Umum + Visi & Misi -->
+    <!-- Informasi Umum, RT/RW, Luas, Penduduk, Gambaran Umum, Visi & Misi -->
     <section id="profil-umum-box" class="section-block">
         <div class="section-head">
             <h2>Informasi Umum Kecamatan Punggelan</h2>
@@ -70,11 +69,11 @@
 
         <div class="kpi-grid">
             <div class="kpi-card">
-                <small>Jumlah Penduduk (Contoh Preview)</small>
+                <small>Jumlah Penduduk (Preview/QGIS)</small>
                 <strong id="kpiPenduduk">-</strong>
             </div>
             <div class="kpi-card">
-                <small>Luas Daerah (Contoh Preview)</small>
+                <small>Luas Daerah (Preview/QGIS)</small>
                 <strong id="kpiLuas">-</strong>
             </div>
             <div class="kpi-card">
@@ -116,7 +115,7 @@
         </div>
     </section>
 
-    <!-- 2. PETA KECAMATAN & PETA KELURAHAN (Full Ke Atas) -->
+    <!-- 2. PETA KECAMATAN & PETA KELURAHAN -->
     <section id="peta-section" class="webgis-section">
         <div class="webgis-topbar">
             <div class="webgis-title">
@@ -128,11 +127,11 @@
                     <option value="">-- Pilih 17 Kelurahan --</option>
                 </select>
                 <input type="text" id="searchInput" placeholder="Cari kelurahan atau fasilitas...">
-                <button id="searchBtn" class="btn-primary">Cari</button>
-                <button id="myLocBtn" class="btn-dark">Lokasi Saya</button>
-                <button id="fullscreenBtn" class="btn-dark">Fullscreen</button>
-                <button id="printBtn" class="btn-dark">Cetak</button>
-                <button id="resetBtn" class="btn-dark">Peta Kecamatan</button>
+                <button type="button" id="searchBtn" class="btn-primary">Cari</button>
+                <button type="button" id="myLocBtn" class="btn-dark">Lokasi Saya</button>
+                <button type="button" id="fullscreenBtn" class="btn-dark">Fullscreen</button>
+                <button type="button" id="printBtn" class="btn-dark">Cetak</button>
+                <button type="button" id="resetBtn" class="btn-dark">Peta Kecamatan</button>
             </div>
         </div>
 
@@ -186,14 +185,14 @@
                 <div class="card-box">
                     <h3>Alat Ukur Spasial</h3>
                     <div class="btn-row">
-                        <button id="measureDistBtn" class="btn-secondary">Ukur Jarak</button>
-                        <button id="measureAreaBtn" class="btn-secondary">Ukur Luas</button>
-                        <button id="clearMeasureBtn" class="btn-outline">Hapus</button>
+                        <button type="button" id="measureDistBtn" class="btn-secondary">Ukur Jarak</button>
+                        <button type="button" id="measureAreaBtn" class="btn-secondary">Ukur Luas</button>
+                        <button type="button" id="clearMeasureBtn" class="btn-outline">Hapus</button>
                     </div>
                     <p id="measureResult" class="measure-text">Pilih mode ukur lalu klik titik-titik di peta.</p>
                 </div>
 
-                <!-- Detail Info Tetap Muncul di Bawah Tanpa Menghilangkan Fitur di Atas -->
+                <!-- Detail Info Tetap Muncul di Bawah Tanpa Menghilangkan Kontrol di Atas -->
                 <div class="card-box" id="infoPanel">
                     <h3>Detail Info</h3>
                     <p class="placeholder-text">
@@ -210,7 +209,7 @@
         </div>
     </section>
 
-    <!-- 3. TENTANG: Informasi Detail Kecamatan -->
+    <!-- 3. TENTANG -->
     <section id="tentang-section" class="section-block">
         <div class="section-head">
             <h2>Tentang Kecamatan Punggelan</h2>
