@@ -218,8 +218,6 @@ document.querySelectorAll('.main-nav a').forEach(link => {
     });
 });
 
-document.getElementById('ctaPetaKecamatan')?.addEventListener('click', setModePetaKecamatan);
-
 window.addEventListener('load', () => {
     setTimeout(() => {
         map.invalidateSize();

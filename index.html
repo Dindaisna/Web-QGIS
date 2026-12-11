@@ -43,12 +43,7 @@
         <div class="hero-center-box">
             <h1>Selamat Datang</h1>
             <h2>Sistem Informasi & Peta Kecamatan Punggelan</h2>
-            <p>Portal informasi kewilayahan, data kependudukan, infografis, visi misi, dan peta spasial 17 wilayah di Kecamatan Punggelan, Kabupaten Banjarnegara</p>
-            <div class="hero-cta-row">
-                <a href="#peta-section" id="ctaPetaKecamatan" class="btn-hero-blue">Buka Peta Kecamatan</a>
-                <a href="#infografis-section" class="btn-hero-glass">Lihat Infografis</a>
-                <a href="#profil-umum-box" class="btn-hero-glass">Gambaran & Visi Misi</a>
-            </div>
+            <p>Portal informasi kewilayahan, data kependudukan, infografis, dan peta spasial 17 wilayah di Kecamatan Punggelan, Kabupaten Banjarnegara</p>
         </div>
 
         <div class="visit-box" id="visitBox">
@@ -63,11 +58,11 @@
         </div>
     </section>
 
-    <!-- Informasi Umum, RT/RW, Luas, Penduduk, Gambaran Umum, Visi & Misi -->
+    <!-- Informasi Umum Kecamatan -->
     <section id="profil-umum-box" class="section-block">
         <div class="section-head">
             <h2>Informasi Umum Kecamatan Punggelan</h2>
-            <p>Ringkasan data kewilayahan, gambaran umum, serta arah visi dan misi pembangunan wilayah</p>
+            <p>Ringkasan data kewilayahan dan gambaran umum wilayah Kecamatan Punggelan</p>
         </div>
 
         <div class="kpi-grid">
@@ -89,32 +84,14 @@
             </div>
         </div>
 
-        <div class="gambaran-visimisi-grid">
-            <div class="info-card">
-                <h3>Gambaran Umum</h3>
-                <p>
-                    Kecamatan Punggelan merupakan salah satu kecamatan di Kabupaten Banjarnegara, Provinsi Jawa Tengah, yang mencakup 17 wilayah kelurahan/desa dengan karakteristik kawasan permukiman, pertanian, perdagangan, dan fasilitas pelayanan publik.
-                </p>
-                <p style="margin-top: 10px;">
-                    Melalui peta digital ini, pengguna dapat menelusuri batas wilayah tiap kelurahan/desa, melihat titik fasilitas, serta meninjau atribut spasial yang terhubung dengan QGIS.
-                </p>
-            </div>
-
-            <div class="info-card">
-                <h3>Visi & Misi</h3>
-                <div class="vm-box">
-                    <strong>Visi</strong>
-                    <p>Terwujudnya pelayanan kewilayahan yang tertib, informatif, dan berkelanjutan berbasis data serta pemanfaatan teknologi informasi.</p>
-                </div>
-                <div class="vm-box" style="margin-top: 12px;">
-                    <strong>Misi</strong>
-                    <ul class="misi-list">
-                        <li>Meningkatkan kualitas pelayanan administrasi dan informasi publik yang cepat dan akurat.</li>
-                        <li>Menyediakan basis data spasial dan statistik wilayah yang terstruktur untuk mendukung perencanaan.</li>
-                        <li>Mendorong pemerataan akses infrastruktur, fasilitas umum, dan pemberdayaan masyarakat di seluruh wilayah.</li>
-                    </ul>
-                </div>
-            </div>
+        <div class="info-card">
+            <h3>Gambaran Umum</h3>
+            <p>
+                Kecamatan Punggelan merupakan salah satu kecamatan di Kabupaten Banjarnegara, Provinsi Jawa Tengah, yang mencakup 17 wilayah kelurahan/desa dengan karakteristik kawasan permukiman, pertanian, perdagangan, dan fasilitas pelayanan publik.
+            </p>
+            <p style="margin-top: 10px;">
+                Melalui peta digital ini, pengguna dapat menelusuri batas wilayah tiap kelurahan/desa, melihat titik fasilitas, serta meninjau atribut spasial yang terhubung dengan QGIS.
+            </p>
         </div>
     </section>
 
@@ -215,7 +192,7 @@
     <section id="infografis-section" class="section-block">
         <div class="section-head">
             <h2>Infografis Data Kecamatan Punggelan</h2>
-            <p>Tempat khusus rekap penduduk, luas wilayah, RT/RW, dan grafik perbandingan antar-kelurahan dari QGIS</p>
+            <p>Tempat khusus rekap penduduk, luas wilayah, dan grafik perbandingan antar-kelurahan dari QGIS</p>
         </div>
 
         <div class="info-summary-row">
@@ -248,11 +225,11 @@
         </div>
     </section>
 
-    <!-- 4. TENTANG -->
+    <!-- 4. TENTANG (Profil Detail + Visi & Misi) -->
     <section id="tentang-section" class="section-block">
         <div class="section-head">
             <h2>Tentang Kecamatan Punggelan</h2>
-            <p>Informasi detail mengenai profil kewilayahan, cakupan administrasi, dan pengelolaan data peta</p>
+            <p>Informasi detail mengenai profil kewilayahan, visi dan misi, cakupan administrasi, dan pengelolaan data peta</p>
         </div>
 
         <div class="tentang-grid">
@@ -266,16 +243,26 @@
                     <tr><td>Sistem Koordinat Peta</td><td>WGS 84 (EPSG:4326)</td></tr>
                     <tr><td>Jenis Layer GIS</td><td>Polygon (Wilayah), Point (Fasilitas), Line (Jaringan)</td></tr>
                 </table>
+
+                <p style="margin-top: 12px;">
+                    Apabila file GeoJSON hasil ekspor QGIS (<code>batas_desa.geojson</code>, <code>fasilitas.geojson</code>, dan <code>jalan.geojson</code>) ditempatkan pada folder <code>data/</code>, sistem akan otomatis membaca data, grafik infografis, dan atribut terbaru dari QGIS.
+                </p>
             </div>
 
             <div class="info-card">
-                <h3>Keterangan Penggunaan Sistem Peta</h3>
-                <p>
-                    Halaman ini dirancang untuk memudahkan akses informasi spasial Kecamatan Punggelan. Menu <strong>Peta Kelurahan</strong> mengarahkan langsung ke salah satu dari 17 wilayah kelurahan, sedangkan menu <strong>Peta Kecamatan</strong> menampilkan cakupan kecamatan secara menyeluruh.
-                </p>
-                <p style="margin-top: 10px;">
-                    Apabila file GeoJSON hasil ekspor QGIS (<code>batas_desa.geojson</code>, <code>fasilitas.geojson</code>, dan <code>jalan.geojson</code>) ditempatkan pada folder <code>data/</code>, sistem akan otomatis membaca data, grafik infografis, dan atribut terbaru dari QGIS.
-                </p>
+                <h3>Visi & Misi</h3>
+                <div class="vm-box">
+                    <strong>Visi</strong>
+                    <p>Terwujudnya pelayanan kewilayahan yang tertib, informatif, dan berkelanjutan berbasis data serta pemanfaatan teknologi informasi.</p>
+                </div>
+                <div class="vm-box" style="margin-top: 12px;">
+                    <strong>Misi</strong>
+                    <ul class="misi-list">
+                        <li>Meningkatkan kualitas pelayanan administrasi dan informasi publik yang cepat dan akurat.</li>
+                        <li>Menyediakan basis data spasial dan statistik wilayah yang terstruktur untuk mendukung perencanaan.</li>
+                        <li>Mendorong pemerataan akses infrastruktur, fasilitas umum, dan pemberdayaan masyarakat di seluruh wilayah.</li>
+                    </ul>
+                </div>
             </div>
         </div>
     </section>
