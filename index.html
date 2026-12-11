@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Informasi & Peta Kecamatan Punggelan</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navbar Biru Khas WebGIS -->
+    <header class="top-blue-header" id="mainNavbar">
+        <div class="brand-area">
+            <div class="brand-logo">PG</div>
+            <div>
+                <div class="brand-name">Kecamatan Punggelan</div>
+                <div class="brand-tag">Kabupaten Banjarnegara</div>
+            </div>
+        </div>
+
+        <nav class="main-nav" id="topNavMenu">
+            <a href="#beranda" data-nav="beranda" class="active">Beranda</a>
+
+            <div class="nav-dropdown" id="dropdownKelurahanWrap">
+                <button type="button" class="nav-drop-btn" id="btnPetaKelurahan">
+                    Peta Kelurahan <span>▾</span>
+                </button>
+                <div class="nav-drop-menu" id="menu17Kelurahan"></div>
+            </div>
+
+            <a href="#peta-section" data-nav="peta-kecamatan" id="navPetaKecamatan">Peta Kecamatan</a>
+            <a href="#tentang-section" data-nav="tentang">Tentang</a>
+        </nav>
+    </header>
+
+    <!-- 1. BERANDA: Info Umum, RT/RW, Luas, Penduduk, Gambaran Umum, Visi & Misi -->
+    <section id="beranda" class="hero-blue">
+        <div class="hero-blue-overlay"></div>
+
+        <div class="hero-center-box">
+            <h1>Selamat Datang</h1>
+            <h2>Sistem Informasi & Peta Kecamatan Punggelan</h2>
+            <p>Portal informasi kewilayahan, data kependudukan, visi misi, dan peta spasial 17 wilayah di Kecamatan Punggelan, Kabupaten Banjarnegara</p>
+            <div class="hero-cta-row">
+                <a href="#peta-section" id="ctaPetaKecamatan" class="btn-hero-blue">Buka Peta Kecamatan</a>
+                <a href="#profil-umum-box" class="btn-hero-glass">Lihat Gambaran & Visi Misi</a>
+            </div>
+        </div>
+
+        <!-- Widget Kunjungan Pojok Kiri Bawah -->
+        <div class="visit-box" id="visitBox">
+            <div class="visit-box-head" id="visitToggle">
+                <span>📋 Kunjungan</span>
+                <span id="visitChevron">⌄</span>
+            </div>
+            <div class="visit-box-body" id="visitBody">
+                <strong id="visitNumber">1</strong>
+                <span>Hari Ini</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ringkasan Angka Utama + Gambaran Umum + Visi & Misi -->
+    <section id="profil-umum-box" class="section-block">
+        <div class="section-head">
+            <h2>Informasi Umum Kecamatan Punggelan</h2>
+            <p>Ringkasan data kewilayahan, gambaran umum, serta arah visi dan misi pembangunan wilayah</p>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <small>Jumlah Penduduk (Contoh Preview)</small>
+                <strong id="kpiPenduduk">-</strong>
+            </div>
+            <div class="kpi-card">
+                <small>Luas Daerah (Contoh Preview)</small>
+                <strong id="kpiLuas">-</strong>
+            </div>
+            <div class="kpi-card">
+                <small>Jumlah Kelurahan / Desa</small>
+                <strong id="kpiKelurahan">17</strong>
+            </div>
+            <div class="kpi-card">
+                <small>Jumlah RT / RW (Isi Data Resmi)</small>
+                <strong id="kpiRtRw">Sesuaikan Data</strong>
+            </div>
+        </div>
+
+        <div class="gambaran-visimisi-grid">
+            <div class="info-card">
+                <h3>Gambaran Umum</h3>
+                <p>
+                    Kecamatan Punggelan merupakan salah satu kecamatan di Kabupaten Banjarnegara, Provinsi Jawa Tengah, yang mencakup 17 wilayah kelurahan/desa dengan karakteristik kawasan permukiman, pertanian, perdagangan, dan fasilitas pelayanan publik.
+                </p>
+                <p style="margin-top: 10px;">
+                    Melalui peta digital ini, pengguna dapat menelusuri batas wilayah tiap kelurahan/desa, melihat titik fasilitas, serta meninjau atribut spasial yang terhubung dengan QGIS.
+                </p>
+            </div>
+
+            <div class="info-card">
+                <h3>Visi & Misi</h3>
+                <div class="vm-box">
+                    <strong>Visi</strong>
+                    <p>Terwujudnya pelayanan kewilayahan yang tertib, informatif, dan berkelanjutan berbasis data serta pemanfaatan teknologi informasi.</p>
+                </div>
+                <div class="vm-box" style="margin-top: 12px;">
+                    <strong>Misi</strong>
+                    <ul class="misi-list">
+                        <li>Meningkatkan kualitas pelayanan administrasi dan informasi publik yang cepat dan akurat.</li>
+                        <li>Menyediakan basis data spasial dan statistik wilayah yang terstruktur untuk mendukung perencanaan.</li>
+                        <li>Mendorong pemerataan akses infrastruktur, fasilitas umum, dan pemberdayaan masyarakat di seluruh wilayah.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. PETA KECAMATAN & PETA KELURAHAN (Full Ke Atas) -->
+    <section id="peta-section" class="webgis-section">
+        <div class="webgis-topbar">
+            <div class="webgis-title">
+                <h2 id="judulModePeta">Peta Kecamatan Punggelan</h2>
+                <span id="subjudulModePeta">Menampilkan seluruh wilayah kecamatan • Klik kelurahan untuk zoom & lihat detail</span>
+            </div>
+            <div class="search-box">
+                <select id="quickKelurahanSelect" class="quick-select" title="Pilih Kelurahan">
+                    <option value="">-- Pilih 17 Kelurahan --</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="Cari kelurahan atau fasilitas...">
+                <button id="searchBtn" class="btn-primary">Cari</button>
+                <button id="myLocBtn" class="btn-dark">Lokasi Saya</button>
+                <button id="fullscreenBtn" class="btn-dark">Fullscreen</button>
+                <button id="printBtn" class="btn-dark">Cetak</button>
+                <button id="resetBtn" class="btn-dark">Peta Kecamatan</button>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <aside class="sidebar">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <small>Wilayah Terdaftar</small>
+                        <strong id="statJumlahDesa">17 Wilayah</strong>
+                    </div>
+                    <div class="stat-card">
+                        <small>Sumber Data</small>
+                        <strong id="statusSumber">Mode Preview</strong>
+                    </div>
+                </div>
+
+                <div class="card-box">
+                    <h3>Kontrol Layer Peta</h3>
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="toggleDesa" checked> Batas Wilayah (Polygon)
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="toggleLabelDesa" checked> Label Nama Kelurahan
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="toggleFasilitas" checked> Titik Fasilitas (Point)
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="toggleGaris" checked> Jaringan Jalan / Sungai (Line)
+                    </label>
+
+                    <label for="kategoriFilter" class="field-label">Filter Kategori Fasilitas:</label>
+                    <select id="kategoriFilter" class="select-input">
+                        <option value="all">Semua Fasilitas</option>
+                        <option value="pemerintahan">Pemerintahan / Kantor</option>
+                        <option value="pendidikan">Pendidikan (Sekolah)</option>
+                        <option value="kesehatan">Kesehatan (Puskesmas/Pustu)</option>
+                    </select>
+
+                    <label for="attrSelect" class="field-label">Peta Tematik (Choropleth QGIS):</label>
+                    <select id="attrSelect" class="select-input">
+                        <option value="">-- Warna Standar --</option>
+                    </select>
+                </div>
+
+                <div class="card-box">
+                    <h3>Daftar 17 Kelurahan (Klik untuk ke Peta)</h3>
+                    <div id="daftarDesaList" class="desa-list"></div>
+                </div>
+
+                <div class="card-box">
+                    <h3>Alat Ukur Spasial</h3>
+                    <div class="btn-row">
+                        <button id="measureDistBtn" class="btn-secondary">Ukur Jarak</button>
+                        <button id="measureAreaBtn" class="btn-secondary">Ukur Luas</button>
+                        <button id="clearMeasureBtn" class="btn-outline">Hapus</button>
+                    </div>
+                    <p id="measureResult" class="measure-text">Pilih mode ukur lalu klik titik-titik di peta.</p>
+                </div>
+
+                <!-- Detail Info Tetap Muncul di Bawah Tanpa Menghilangkan Fitur di Atas -->
+                <div class="card-box" id="infoPanel">
+                    <h3>Detail Info</h3>
+                    <p class="placeholder-text">
+                        Pilih kelurahan dari menu <strong>Peta Kelurahan</strong>, klik area di peta, atau gunakan fitur ukur/pencarian untuk melihat detailnya di sini.
+                    </p>
+                </div>
+            </aside>
+
+            <div class="map-wrapper">
+                <div id="map"></div>
+                <div id="choroplethLegend" class="map-legend" style="display: none;"></div>
+                <div id="coordBar" class="coord-bar">Lat: -7.33650 | Lng: 109.59500</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. TENTANG: Informasi Detail Kecamatan -->
+    <section id="tentang-section" class="section-block">
+        <div class="section-head">
+            <h2>Tentang Kecamatan Punggelan</h2>
+            <p>Informasi detail mengenai profil kewilayahan, cakupan administrasi, dan pengelolaan data peta</p>
+        </div>
+
+        <div class="tentang-grid">
+            <div class="info-card">
+                <h3>Profil Detail Wilayah</h3>
+                <table class="detail-kec-table">
+                    <tr><td>Nama Kecamatan</td><td>Punggelan</td></tr>
+                    <tr><td>Kabupaten</td><td>Banjarnegara</td></tr>
+                    <tr><td>Provinsi</td><td>Jawa Tengah</td></tr>
+                    <tr><td>Cakupan Wilayah</td><td>17 Kelurahan / Desa</td></tr>
+                    <tr><td>Sistem Koordinat Peta</td><td>WGS 84 (EPSG:4326)</td></tr>
+                    <tr><td>Jenis Layer GIS</td><td>Polygon (Wilayah), Point (Fasilitas), Line (Jaringan)</td></tr>
+                </table>
+            </div>
+
+            <div class="info-card">
+                <h3>Keterangan Penggunaan Sistem Peta</h3>
+                <p>
+                    Halaman ini dirancang untuk memudahkan akses informasi spasial Kecamatan Punggelan. Menu <strong>Peta Kelurahan</strong> mengarahkan langsung ke salah satu dari 17 wilayah kelurahan, sedangkan menu <strong>Peta Kecamatan</strong> menampilkan cakupan kecamatan secara menyeluruh.
+                </p>
+                <p style="margin-top: 10px;">
+                    Apabila file GeoJSON hasil ekspor QGIS (<code>batas_desa.geojson</code>, <code>fasilitas.geojson</code>, dan <code>jalan.geojson</code>) ditempatkan pada folder <code>data/</code>, sistem akan otomatis membaca data dan atribut terbaru dari QGIS.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,719 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 64px;
+}
+
+body {
+    background-color: #eef4fb;
+    color: #0f172a;
+    overflow-x: hidden;
+    padding-top: 64px;
+}
+
+/* Navbar Biru */
+.top-blue-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    z-index: 2500;
+    background: linear-gradient(90deg, #0b1f3a 0%, #133b6e 100%);
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 28px;
+    gap: 14px;
+    box-shadow: 0 3px 12px rgba(11, 31, 58, 0.35);
+}
+
+.brand-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #2563eb;
+    border: 1px solid rgba(147, 197, 253, 0.6);
+    color: #ffffff;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+}
+
+.brand-name {
+    font-weight: 700;
+    font-size: 0.94rem;
+}
+
+.brand-tag {
+    font-size: 0.72rem;
+    color: #bfdbfe;
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.main-nav a,
+.nav-drop-btn {
+    color: #e2e8f0;
+    background: transparent;
+    border: none;
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 500;
+    padding: 7px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.main-nav a:hover,
+.main-nav a.active,
+.nav-drop-btn:hover,
+.nav-drop-btn.active {
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Dropdown 17 Kelurahan */
+.nav-dropdown {
+    position: relative;
+}
+
+.nav-drop-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 210px;
+    max-height: 360px;
+    overflow-y: auto;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+    padding: 6px;
+    z-index: 3000;
+}
+
+.nav-drop-menu.show {
+    display: block;
+}
+
+.nav-drop-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    color: #1e293b;
+    cursor: pointer;
+}
+
+.nav-drop-item:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+/* Hero Beranda */
+.hero-blue {
+    position: relative;
+    min-height: calc(100vh - 64px);
+    width: 100%;
+    background:
+        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat,
+        linear-gradient(135deg, #0b1f3a 0%, #1d4ed8 100%);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.hero-blue-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(11, 31, 58, 0.68) 0%,
+        rgba(19, 59, 110, 0.52) 55%,
+        rgba(11, 31, 58, 0.78) 100%
+    );
+    z-index: 1;
+}
+
+.hero-center-box {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    padding: 36px 24px;
+    max-width: 780px;
+}
+
+.hero-center-box h1 {
+    font-size: clamp(2rem, 4.2vw, 3.1rem);
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+
+.hero-center-box h2 {
+    font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+    font-weight: 600;
+    color: #dbeafe;
+    margin-bottom: 12px;
+}
+
+.hero-center-box p {
+    font-size: 0.96rem;
+    color: #f1f5f9;
+    margin-bottom: 22px;
+    line-height: 1.55;
+}
+
+.hero-cta-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-hero-blue {
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border: 1px solid #60a5fa;
+}
+
+.btn-hero-blue:hover {
+    background: #1d4ed8;
+}
+
+.btn-hero-glass {
+    background: rgba(11, 31, 58, 0.72);
+    color: #ffffff;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.btn-hero-glass:hover {
+    background: rgba(11, 31, 58, 0.92);
+}
+
+.visit-box {
+    position: absolute;
+    left: 18px;
+    bottom: 18px;
+    z-index: 4;
+    width: 145px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #1e293b;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+}
+
+.visit-box-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: #dbeafe;
+    color: #1e3a8a;
+    cursor: pointer;
+}
+
+.visit-box-body {
+    padding: 8px 10px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.visit-box-body strong {
+    font-size: 1rem;
+    color: #0f172a;
+}
+
+.visit-box-body span {
+    font-size: 0.78rem;
+    color: #475569;
+}
+
+/* Section Umum */
+.section-block {
+    padding: 36px 5%;
+    background-color: #f8fafc;
+    border-top: 1px solid #dbeafe;
+}
+
+.section-head {
+    margin-bottom: 18px;
+}
+
+.section-head h2 {
+    font-size: 1.4rem;
+    color: #0b1f3a;
+    margin-bottom: 4px;
+}
+
+.section-head p {
+    font-size: 0.9rem;
+    color: #475569;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.kpi-card {
+    background: #ffffff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #1d4ed8;
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.kpi-card small {
+    display: block;
+    font-size: 0.76rem;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+
+.kpi-card strong {
+    font-size: 1.2rem;
+    color: #0b1f3a;
+}
+
+.gambaran-visimisi-grid,
+.tentang-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.info-card {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.info-card h3 {
+    font-size: 1rem;
+    color: #1e3a8a;
+    margin-bottom: 10px;
+}
+
+.info-card p {
+    font-size: 0.88rem;
+    color: #334155;
+    line-height: 1.6;
+}
+
+.vm-box strong {
+    display: block;
+    font-size: 0.9rem;
+    color: #0b1f3a;
+    margin-bottom: 4px;
+}
+
+.misi-list {
+    padding-left: 18px;
+    font-size: 0.88rem;
+    color: #334155;
+    line-height: 1.6;
+}
+
+.detail-kec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+}
+
+.detail-kec-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.detail-kec-table td:first-child {
+    font-weight: 600;
+    color: #1e3a8a;
+    width: 40%;
+}
+
+/* Bagian Peta Full Ke Atas */
+.webgis-section {
+    min-height: calc(100vh - 64px);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: #eef4fb;
+}
+
+.webgis-topbar {
+    background: linear-gradient(135deg, #0b1f3a 0%, #1d4ed8 100%);
+    color: #ffffff;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.webgis-title h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.webgis-title span {
+    font-size: 0.78rem;
+    color: #dbeafe;
+}
+
+.search-box {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.quick-select,
+.search-box input {
+    padding: 7px 11px;
+    border: none;
+    border-radius: 6px;
+    outline: none;
+    font-size: 0.84rem;
+    background: #ffffff;
+    color: #0f172a;
+}
+
+.quick-select {
+    min-width: 175px;
+}
+
+.search-box input {
+    width: 195px;
+}
+
+.btn-primary, .btn-dark {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 6px;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 500;
+}
+
+.btn-primary { background-color: #2563eb; }
+.btn-primary:hover { background-color: #1e40af; }
+.btn-dark { background-color: rgba(255, 255, 255, 0.16); }
+.btn-dark:hover { background-color: rgba(255, 255, 255, 0.28); }
+
+.main-container {
+    display: flex;
+    width: 100%;
+    height: calc(100vh - 124px);
+    min-height: 540px;
+}
+
+.sidebar {
+    width: 365px;
+    background-color: #f8fafc;
+    border-right: 1px solid #cbd5e1;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.stat-card {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.stat-card small {
+    display: block;
+    font-size: 0.73rem;
+    color: #64748b;
+}
+
+.stat-card strong {
+    font-size: 0.92rem;
+    color: #1e3a8a;
+}
+
+.card-box {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.card-box h3 {
+    font-size: 0.95rem;
+    color: #0b1f3a;
+    margin-bottom: 10px;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 7px;
+    font-size: 0.85rem;
+    color: #334155;
+    cursor: pointer;
+}
+
+.field-label {
+    display: block;
+    font-size: 0.78rem;
+    color: #475569;
+    margin-top: 10px;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.select-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    background: #fff;
+}
+
+.desa-list {
+    max-height: 155px;
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.desa-chip {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.desa-chip:hover,
+.desa-chip.active-chip {
+    background: #1d4ed8;
+    color: #ffffff;
+}
+
+.btn-row {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-secondary {
+    flex: 1;
+    padding: 7px 8px;
+    background: #1d4ed8;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.btn-secondary.active {
+    background: #dc2626;
+}
+
+.btn-outline {
+    padding: 7px 10px;
+    background: #fff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.measure-text {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #334155;
+    line-height: 1.4;
+}
+
+.placeholder-text {
+    font-size: 0.84rem;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.attr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.attr-table td {
+    padding: 6px 4px;
+    border-bottom: 1px solid #e2e8f0;
+    word-break: break-word;
+}
+
+.attr-table td:first-child {
+    font-weight: 600;
+    color: #1e3a8a;
+    width: 42%;
+}
+
+.map-wrapper {
+    position: relative;
+    flex: 1;
+    height: calc(100vh - 124px);
+    min-height: 540px;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+    min-height: 540px;
+}
+
+.coord-bar {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    z-index: 800;
+    background: rgba(11, 31, 58, 0.88);
+    color: #f8fafc;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+}
+
+.map-legend {
+    position: absolute;
+    bottom: 36px;
+    right: 10px;
+    z-index: 800;
+    background: rgba(255, 255, 255, 0.96);
+    padding: 10px 12px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    font-size: 0.78rem;
+    line-height: 1.6;
+}
+
+.legend-color-box {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+    vertical-align: middle;
+    border: 1px solid #64748b;
+}
+
+.desa-label-tooltip {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #0b1f3a;
+    font-weight: 700;
+    font-size: 11px;
+    text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
+}
+
+@media print {
+    .top-blue-header, .webgis-topbar, .sidebar, .section-block, .hero-blue {
+        display: none !important;
+    }
+    body { padding-top: 0; }
+    .webgis-section, .main-container, .map-wrapper, #map {
+        height: 100vh !important;
+        width: 100vw !important;
+    }
+}
+
+@media (max-width: 900px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .gambaran-visimisi-grid,
+    .tentang-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-container {
+        flex-direction: column-reverse;
+        height: auto;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 460px;
+    }
+    .map-wrapper,
+    #map {
+        height: 420px;
+        min-height: 420px;
+    }
+}
