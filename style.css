@@ -11,8 +11,8 @@ html {
 }
 
 body {
-    background-color: #eef4fb;
-    color: #0f172a;
+    background-color: #f3f7f4;
+    color: #1e293b;
     overflow-x: hidden;
     padding-top: 64px;
 }
@@ -24,14 +24,14 @@ body {
     right: 0;
     min-height: 64px;
     z-index: 2500;
-    background: linear-gradient(90deg, #0b1f3a 0%, #133b6e 100%);
+    background: linear-gradient(90deg, #1b4332 0%, #2d6a4f 100%);
     color: #ffffff;
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 8px 20px;
     gap: 10px;
-    box-shadow: 0 3px 12px rgba(11, 31, 58, 0.35);
+    box-shadow: 0 3px 12px rgba(27, 67, 50, 0.35);
 }
 
 .brand-area {
@@ -45,8 +45,8 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 8px;
-    background: #2563eb;
-    border: 1px solid rgba(147, 197, 253, 0.6);
+    background: #dc2626;
+    border: 1px solid rgba(254, 202, 202, 0.75);
     color: #ffffff;
     font-weight: 700;
     display: flex;
@@ -63,7 +63,7 @@ body {
 
 .brand-tag {
     font-size: 0.72rem;
-    color: #bfdbfe;
+    color: #d8f3dc;
 }
 
 .mobile-menu-toggle {
@@ -106,7 +106,7 @@ body {
 .main-nav a.active,
 .nav-drop-btn:hover,
 .nav-drop-btn.active {
-    background-color: #2563eb;
+    background-color: #dc2626;
     color: #ffffff;
     font-weight: 600;
 }
@@ -150,8 +150,8 @@ body {
 }
 
 .nav-drop-item:hover {
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: #fef2f2;
+    color: #dc2626;
     font-weight: 600;
 }
 
@@ -161,7 +161,7 @@ body {
     width: 100%;
     background:
         url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat,
-        linear-gradient(135deg, #0b1f3a 0%, #1d4ed8 100%);
+        linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
     color: #ffffff;
     display: flex;
     flex-direction: column;
@@ -175,9 +175,9 @@ body {
     inset: 0;
     background: linear-gradient(
         180deg,
-        rgba(11, 31, 58, 0.68) 0%,
-        rgba(19, 59, 110, 0.52) 55%,
-        rgba(11, 31, 58, 0.78) 100%
+        rgba(27, 67, 50, 0.72) 0%,
+        rgba(45, 106, 79, 0.56) 55%,
+        rgba(27, 67, 50, 0.80) 100%
     );
     z-index: 1;
 }
@@ -200,7 +200,7 @@ body {
 .hero-center-box h2 {
     font-size: clamp(1.2rem, 2.5vw, 1.85rem);
     font-weight: 600;
-    color: #dbeafe;
+    color: #d8f3dc;
     margin-bottom: 12px;
 }
 
@@ -230,8 +230,8 @@ body {
     padding: 7px 10px;
     font-size: 0.76rem;
     font-weight: 600;
-    background: #dbeafe;
-    color: #1e3a8a;
+    background: #d8f3dc;
+    color: #1b4332;
     cursor: pointer;
 }
 
@@ -254,8 +254,8 @@ body {
 
 .section-block {
     padding: 32px 4%;
-    background-color: #f8fafc;
-    border-top: 1px solid #dbeafe;
+    background-color: #f8faf9;
+    border-top: 1px solid #d8f3dc;
 }
 
 .section-head {
@@ -264,7 +264,7 @@ body {
 
 .section-head h2 {
     font-size: 1.35rem;
-    color: #0b1f3a;
+    color: #1b4332;
     margin-bottom: 4px;
 }
 
@@ -284,8 +284,8 @@ body {
 .kpi-card,
 .summary-box {
     background: #ffffff;
-    border: 1px solid #bfdbfe;
-    border-left: 4px solid #1d4ed8;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #2d6a4f;
     border-radius: 8px;
     padding: 14px;
 }
@@ -301,12 +301,12 @@ body {
 .kpi-card strong,
 .summary-box strong {
     font-size: 1.15rem;
-    color: #0b1f3a;
+    color: #1b4332;
 }
 
 .infografis-card {
     background: #ffffff;
-    border: 1px solid #dbeafe;
+    border: 1px solid #cbd5e1;
     border-radius: 10px;
     padding: 18px;
 }
@@ -332,14 +332,14 @@ body {
 
 .info-card {
     background: #ffffff;
-    border: 1px solid #dbeafe;
+    border: 1px solid #cbd5e1;
     border-radius: 10px;
     padding: 18px;
 }
 
 .info-card h3 {
     font-size: 1rem;
-    color: #1e3a8a;
+    color: #1b4332;
     margin-bottom: 10px;
 }
 
@@ -352,7 +352,7 @@ body {
 .vm-box strong {
     display: block;
     font-size: 0.9rem;
-    color: #0b1f3a;
+    color: #1b4332;
     margin-bottom: 4px;
 }
 
@@ -376,7 +376,7 @@ body {
 
 .detail-kec-table td:first-child {
     font-weight: 600;
-    color: #1e3a8a;
+    color: #1b4332;
     width: 40%;
 }
 
@@ -385,11 +385,11 @@ body {
     width: 100%;
     display: flex;
     flex-direction: column;
-    background-color: #eef4fb;
+    background-color: #f3f7f4;
 }
 
 .webgis-topbar {
-    background: linear-gradient(135deg, #0b1f3a 0%, #1d4ed8 100%);
+    background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
     color: #ffffff;
     padding: 10px 16px;
     display: flex;
@@ -410,7 +410,7 @@ body {
 
 .webgis-title span {
     font-size: 0.76rem;
-    color: #dbeafe;
+    color: #d8f3dc;
 }
 
 .search-box {
@@ -453,8 +453,8 @@ body {
     white-space: nowrap;
 }
 
-.btn-primary { background-color: #2563eb; }
-.btn-primary:hover { background-color: #1e40af; }
+.btn-primary { background-color: #dc2626; }
+.btn-primary:hover { background-color: #b91c1c; }
 .btn-dark { background-color: rgba(255, 255, 255, 0.16); }
 .btn-dark:hover { background-color: rgba(255, 255, 255, 0.28); }
 
@@ -468,7 +468,7 @@ body {
 .sidebar {
     width: 350px;
     flex-shrink: 0;
-    background-color: #f8fafc;
+    background-color: #f8faf9;
     border-right: 1px solid #cbd5e1;
     padding: 12px;
     overflow-y: auto;
@@ -486,7 +486,7 @@ body {
 
 .stat-card {
     background: #ffffff;
-    border: 1px solid #dbeafe;
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
     padding: 10px;
 }
@@ -499,19 +499,19 @@ body {
 
 .stat-card strong {
     font-size: 0.9rem;
-    color: #1e3a8a;
+    color: #1b4332;
 }
 
 .card-box {
     background: #ffffff;
-    border: 1px solid #dbeafe;
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
     padding: 12px;
 }
 
 .card-box h3 {
     font-size: 0.92rem;
-    color: #0b1f3a;
+    color: #1b4332;
     margin-bottom: 10px;
 }
 
@@ -552,9 +552,9 @@ body {
 }
 
 .desa-chip {
-    background: #eff6ff;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
+    background: #ecfdf5;
+    color: #1b4332;
+    border: 1px solid #a7f3d0;
     padding: 4px 9px;
     border-radius: 999px;
     font-size: 0.76rem;
@@ -563,7 +563,8 @@ body {
 
 .desa-chip:hover,
 .desa-chip.active-chip {
-    background: #1d4ed8;
+    background: #dc2626;
+    border-color: #dc2626;
     color: #ffffff;
 }
 
@@ -575,7 +576,7 @@ body {
 .btn-secondary {
     flex: 1;
     padding: 7px 8px;
-    background: #1d4ed8;
+    background: #2d6a4f;
     color: #fff;
     border: none;
     border-radius: 6px;
@@ -624,7 +625,7 @@ body {
 
 .attr-table td:first-child {
     font-weight: 600;
-    color: #1e3a8a;
+    color: #1b4332;
     width: 42%;
 }
 
@@ -647,7 +648,7 @@ body {
     bottom: 10px;
     left: 10px;
     z-index: 800;
-    background: rgba(11, 31, 58, 0.88);
+    background: rgba(27, 67, 50, 0.90);
     color: #f8fafc;
     padding: 5px 10px;
     border-radius: 6px;
@@ -673,14 +674,14 @@ body {
     height: 14px;
     margin-right: 6px;
     vertical-align: middle;
-    border: 1px solid #64748b;
+    border: 1px dashed #dc2626;
 }
 
 .desa-label-tooltip {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    color: #0b1f3a;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #111827 !important;
     font-weight: 700;
     font-size: 11px;
     text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
@@ -728,7 +729,7 @@ body {
         top: 64px;
         left: 0;
         right: 0;
-        background: #0b1f3a;
+        background: #1b4332;
         flex-direction: column;
         align-items: stretch;
         padding: 12px 16px;
@@ -742,7 +743,7 @@ body {
     .nav-drop-menu {
         position: static;
         box-shadow: none;
-        border: 1px solid #1e3a8a;
+        border: 1px solid #2d6a4f;
         margin-top: 4px;
         max-height: 220px;
     }
