@@ -680,13 +680,10 @@ body {
     background: transparent;
     border: none;
     box-shadow: none;
-    color: #111111;
-    font-weight: 800;
-    font-size: 14px;
-    white-space: nowrap;
-    text-shadow:
-        -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff,
-        0 -2px 0 #fff, 0 2px 0 #fff, -2px 0 0 #fff, 2px 0 0 #fff;
+    color: #0b1f3a;
+    font-weight: 700;
+    font-size: 11px;
+    text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
 }
 
 @media print {

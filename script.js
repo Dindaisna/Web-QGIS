@@ -21,21 +21,9 @@ const DAFTAR_17_KELURAHAN = [
     "Tribhuana"
 ];
 
-const googleMaps = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}', {
-    subdomains: '0123',
-    maxZoom: 20,
-    attribution: 'Map data &copy; Google'
-}).addTo(map);
-
-const googleHybrid = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=id&x={x}&y={y}&z={z}', {
-    subdomains: '0123',
-    maxZoom: 20,
-    attribution: 'Map data &copy; Google'
-});
-
 const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
-});
+}).addTo(map);
 
 const satelit = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     attribution: 'Tiles &copy; Esri'
@@ -50,8 +38,6 @@ const darkMap = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/
 });
 
 L.control.layers({
-    "Google Maps": googleMaps,
-    "Google Satelit (Hybrid)": googleHybrid,
     "Peta Jalan (OSM)": osm,
     "Citra Satelit": satelit,
     "Topografi / Kontur": topo,
@@ -271,26 +257,6 @@ function tampilkanDetailDiBawah(properties, judul) {
     infoPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-const WARNA_DESA = {
-    'Kelapa':       '#8fd3c0',
-    'Danakerta':    '#f8b88b',
-    'Sambong':      '#f9ef8a',
-    'Kecepit':      '#f1f58e',
-    'Tribhuana':    '#c9e4b8',
-    'Karangsari':   '#f4a7a7',
-    'Punggelan':    '#d9d4e8',
-    'Jembangan':    '#b4b0dc',
-    'Purwasana':    '#bfe8ad',
-    'Petuguran':    '#f7c6dc',
-    'Tanjungtirta': '#d3c5e6',
-    'Bondolharjo':  '#9fd885',
-    'Badakarya':    '#f6d9a8',
-    'Sidarata':     '#b3d1ee',
-    'Mlaya':        '#b9c5e3',
-    'Tlaga':        '#fdd0a0',
-    'Sawangan':     '#a9dcd9'
-};
-
 const PALET_BIRU_WILAYAH = [
     '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6',
     '#dbeafe', '#7dd3fc', '#38bdf8', '#2563eb',
@@ -329,19 +295,22 @@ function updateChoroplethLegend() {
 
 function styleDesa(feature) {
     const props = feature.properties || {};
-    const garisBatas = {
-        color: '#e11d1d',
-        weight: 4,
-        dashArray: '10, 8',
-        lineCap: 'butt'
-    };
     if (!selectedField) {
         const idx = Number(props._idx || 0) % PALET_BIRU_WILAYAH.length;
-        const warna = WARNA_DESA[samakanNamaWilayah(ambilNamaDesa(props))] || PALET_BIRU_WILAYAH[idx];
-        return { ...garisBatas, fillColor: warna, fillOpacity: 0.6 };
+        return {
+            color: '#1e3a8a',
+            weight: 1.5,
+            fillColor: PALET_BIRU_WILAYAH[idx],
+            fillOpacity: 0.72
+        };
     }
     const val = props[selectedField];
-    return { ...garisBatas, fillColor: getColorByValue(val), fillOpacity: 0.7 };
+    return {
+        color: '#0b1f3a',
+        weight: 1.6,
+        fillColor: getColorByValue(val),
+        fillOpacity: 0.78
+    };
 }
 
 function buatPopupDesa(props, nama) {
@@ -381,13 +350,13 @@ let layerDesa = L.geoJSON(null, {
                 direction: 'center',
                 className: 'desa-label-tooltip'
             })
-                .setContent('Desa ' + namaWilayah)
+                .setContent(namaWilayah)
                 .setLatLng(center)
                 .addTo(labelGroup);
         }
 
         layer.on('mouseover', function () {
-            this.setStyle({ weight: 5, fillOpacity: 0.85 });
+            this.setStyle({ weight: 3.2, fillOpacity: 0.9 });
         });
         layer.on('mouseout', function () {
             layerDesa.resetStyle(this);
