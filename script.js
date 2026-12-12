@@ -313,11 +313,29 @@ function styleDesa(feature) {
     };
 }
 
+function buatPopupDesa(props, nama) {
+    const label = {
+        NAMA: 'Nama Wilayah', KECAMATAN: 'Kecamatan', KABUPATEN: 'Kabupaten',
+        KODE_KD: 'Kode Wilayah', LUAS_HA: 'Luas (Ha)', PENDUDUK: 'Penduduk (jiwa)'
+    };
+    let html = `<div style="min-width:180px"><strong style="font-size:0.95rem">Desa ${nama}</strong>`;
+    html += `<table style="width:100%;margin-top:6px;border-collapse:collapse;font-size:0.82rem">`;
+    for (const [key, teks] of Object.entries(label)) {
+        const v = props[key];
+        if (v === undefined || v === null || v === '') continue;
+        const tampil = typeof v === 'number' ? v.toLocaleString('id-ID') : v;
+        html += `<tr><td style="padding:2px 6px 2px 0;color:#475569">${teks}</td><td style="padding:2px 0;font-weight:600">${tampil}</td></tr>`;
+    }
+    html += `</table></div>`;
+    return html;
+}
+
 let layerDesa = L.geoJSON(null, {
     style: styleDesa,
     onEachFeature: function (feature, layer) {
         const props = feature.properties || {};
         const namaWilayah = ambilNamaDesa(props);
+        layer.bindPopup(buatPopupDesa(props, namaWilayah));
         daftarLayerWilayah.push({
             nama: namaWilayah,
             namaNorm: samakanNamaWilayah(namaWilayah).toLowerCase(),
