@@ -131,17 +131,17 @@ DAFTAR_17_KELURAHAN.forEach(nama => {
         topNavMenu.classList.remove('mobile-open');
         arahkanKeKelurahan(nama);
     });
-    menu17Kelurahan.appendChild(itemBtn);
+    menu17Kelurahan?.appendChild(itemBtn);
 
     const opt = document.createElement('option');
     opt.value = nama;
     opt.textContent = nama;
-    quickKelurahanSelect.appendChild(opt);
+    quickKelurahanSelect?.appendChild(opt);
 });
 
 btnPetaKelurahan?.addEventListener('click', (e) => {
     e.stopPropagation();
-    menu17Kelurahan.classList.toggle('show');
+    menu17Kelurahan?.classList.toggle('show');
 });
 
 document.addEventListener('click', () => {
@@ -320,7 +320,6 @@ function updateChoroplethLegend() {
     legendEl.style.display = 'block';
 }
 
-// Perbaikan utama: semua desa memiliki garis batas (stroke: true) agar batas antar-desa terlihat jelas
 function styleDesa(feature) {
     const props = feature.properties || {};
     const nama = samakanNamaWilayah(ambilNamaDesa(props));
@@ -404,7 +403,8 @@ let layerDesa = L.geoJSON(null, {
 
         layer.on('mouseover', function () {
             this.setStyle({ fillOpacity: 0.85 });
-        });        layer.on('mouseout', function () {
+        });
+        layer.on('mouseout', function () {
             layerDesa.resetStyle(this);
         });
         layer.on('click', function () {
@@ -428,6 +428,35 @@ let layerBatas = L.geoJSON(null, {
     pane: 'paneBatas',
     interactive: false,
     style: () => ({ color: '#e31a1c', weight: 4, opacity: 1, dashArray: '16, 8' })
+}).addTo(map);
+
+// Layer poligon bangunan (bangunanswg.geojson) di atas layer desa
+map.createPane('paneBangunan');
+map.getPane('paneBangunan').style.zIndex = 440;
+
+let layerBangunan = L.geoJSON(null, {
+    pane: 'paneBangunan',
+    style: () => ({
+        stroke: true,
+        color: '#9a3412',
+        weight: 1,
+        opacity: 0.9,
+        fill: true,
+        fillColor: '#f97316',
+        fillOpacity: 0.72
+    }),
+    onEachFeature: function (feature, layer) {
+        const props = feature.properties || {};
+        const namaDesa = samakanNamaWilayah(
+            props.DESA ?? props.KELURAHAN ?? props.WILAYAH ?? props.WADMKD ?? ''
+        );
+        const label = props.NAMA || props.NAMOBJ || props.BUILDING || props.NAME || "Bangunan";
+        layer.bindPopup(`<b>${label}</b><br><small>Wilayah: ${namaDesa || '-'}</small>`);
+        layer.on('click', function () {
+            if (measureType) return;
+            tampilkanDetailDiBawah(props, label);
+        });
+    }
 }).addTo(map);
 
 let layerFasilitas = L.geoJSON(null, {
@@ -708,6 +737,17 @@ function muatDataQGIS() {
         .then(data => layerBatas.addData(data))
         .catch(() => {});
 
+    fetch('data/bangunanswg.geojson')
+        .then(res => {
+            if (!res.ok) throw new Error("Gagal memuat data/bangunanswg.geojson: " + res.status);
+            return res.json();
+        })
+        .then(data => {
+            layerBangunan.clearLayers();
+            layerBangunan.addData(data);
+        })
+        .catch(err => console.warn(err.message));
+
     fetch('data/fasilitas.geojson')
         .then(res => { if (!res.ok) throw new Error(); return res.json(); })
         .then(data => {
@@ -826,11 +866,10 @@ document.getElementById('searchBtn')?.addEventListener('click', cariLokasi);
 document.getElementById('searchInput')?.addEventListener('keypress', e => { if (e.key === 'Enter') cariLokasi(); });
 
 function cariLokasi() {
-    const keyword = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+    const keyword = document.getElementById('searchInput')?.value.toLowerCase().trim();
     if (!keyword) return;
 
     let ditemukan = false;
-
     for (const item of daftarLayerWilayah) {
         if (JSON.stringify(item.feature.properties || {}).toLowerCase().includes(keyword)) {
             arahkanKeKelurahan(item.nama);
@@ -841,35 +880,14 @@ function cariLokasi() {
 
     if (!ditemukan) {
         layerFasilitas.eachLayer(layer => {
-            if (ditemukan) return;
-            const props = layer.feature?.properties || {};
-            if (JSON.stringify(props).toLowerCase().includes(keyword)) {
-                if (layer.getLatLng) {
-                    map.setView(layer.getLatLng(), 15);
-                }
+            if (JSON.stringify(layer.feature.properties).toLowerCase().includes(keyword) && !ditemukan) {
+                map.setView(layer.getLatLng(), 16);
                 layer.openPopup();
-                tampilkanDetailDiBawah(props, props.NAMA || props.Nama || props.nama || "Lokasi");
+                tampilkanDetailDiBawah(layer.feature.properties, layer.feature.properties.NAMA || "Fasilitas");
                 ditemukan = true;
             }
         });
     }
 
-    if (!ditemukan) {
-        layerGaris.eachLayer(layer => {
-            if (ditemukan) return;
-            const props = layer.feature?.properties || {};
-            if (JSON.stringify(props).toLowerCase().includes(keyword)) {
-                if (layer.getBounds && layer.getBounds().isValid()) {
-                    map.fitBounds(layer.getBounds(), { maxZoom: 15 });
-                }
-                layer.openPopup();
-                tampilkanDetailDiBawah(props, props.NAMA || props.NAMOBJ || props.JALAN || "Jaringan Garis");
-                ditemukan = true;
-            }
-        });
-    }
-
-    if (!ditemukan) {
-        alert(`Lokasi atau wilayah "${keyword}" tidak ditemukan.`);
-    }
+    if (!ditemukan) alert("Data '" + keyword + "' tidak ditemukan.");
 }
