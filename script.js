@@ -906,6 +906,39 @@ map.on('mousemove', (e) => {
         coordEl.textContent = `Lat: ${e.latlng.lat.toFixed(5)} | Lng: ${e.latlng.lng.toFixed(5)}`;
     }
 });
+// --- Tambahan: muat GeoJSON point Karangsari, Tribhuana, dan Sambong ---
+const filePoint = [
+    'data/Point_kr.geojson',
+    'data/Point_trb.geojson',
+    'data/Point_sbng.geojson'
+];
+
+if (typeof layerFasilitas !== 'undefined') {
+    if (!geojsonFasilitasRaw || !Array.isArray(geojsonFasilitasRaw.features)) {
+        geojsonFasilitasRaw = { type: "FeatureCollection", features: [] };
+    }
+
+    filePoint.forEach((pathPoint) => {
+        fetch(pathPoint)
+            .then((res) => {
+                if (!res.ok) throw new Error("Gagal memuat " + pathPoint + ": " + res.status);
+                return res.json();
+            })
+            .then((data) => {
+                if (!data || !Array.isArray(data.features)) return;
+                const validFeatures = data.features.filter(
+                    (f) => f && f.geometry && Array.isArray(f.geometry.coordinates)
+                );
+                if (!validFeatures.length) return;
+                geojsonFasilitasRaw.features.push(...validFeatures);
+                layerFasilitas.addData({
+                    type: "FeatureCollection",
+                    features: validFeatures
+                });
+            })
+            .catch((err) => console.warn(err.message));
+    });
+}
 
 let measureType = null;
 let measurePoints = [];
