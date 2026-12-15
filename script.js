@@ -22,7 +22,7 @@ const DAFTAR_17_KELURAHAN = [
 ];
 
 const DESA_TARGET_4 = ["Sawangan", "Karangsari", "Sambong", "Tribhuana"];
-const MIN_ZOOM_DETAIL = 0;
+const MIN_ZOOM_DETAIL = 14;
 
 const googleMaps = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}', {
     subdomains: '0123', maxZoom: 20, attribution: 'Map data &copy; Google'
