@@ -414,7 +414,7 @@ let layerDesa = L.geoJSON(null, {
             layerDesa.resetStyle(this);
         });
         layer.on('click', function () {
-            if (measureType) return;
+            if (typeof measureType !== 'undefined' && measureType) return;
             if (quickKelurahanSelect) quickKelurahanSelect.value = namaWilayah;
             const judulEl = document.getElementById('judulModePeta');
             if (judulEl) judulEl.textContent = `Peta Kelurahan ${namaWilayah}`;
@@ -458,7 +458,7 @@ let layerBangunan = L.geoJSON(null, {
         const label = props.NAMA || props.NAMOBJ || props.BUILDING || props.NAME || "Bangunan";
         layer.bindPopup(`<b>${label}</b><br><small>Wilayah: ${namaDesa || '-'}</small>`);
         layer.on('click', function () {
-            if (measureType) return;
+            if (typeof measureType !== 'undefined' && measureType) return;
             tampilkanDetailDiBawah(props, label);
         });
     }
@@ -485,7 +485,7 @@ function ambilJenisJalan(props = {}) {
 }
 
 map.createPane('paneJalan');
-map.getPane('paneJalan').style.zIndex = 445;
+map.getPane('paneJalan').style.zIndex = 460;
 
 let layerGaris = L.geoJSON(null, {
     pane: 'paneJalan',
@@ -510,7 +510,7 @@ let layerGaris = L.geoJSON(null, {
             `<b>${nama}</b><br><small>Jenis: ${jenis}${desa && desa !== 'Wilayah' ? ` • Desa ${desa}` : ''}</small>`
         );
         layer.on('click', function () {
-            if (measureType) return;
+            if (typeof measureType !== 'undefined' && measureType) return;
             tampilkanDetailDiBawah(props, nama);
         });
     }
@@ -534,6 +534,7 @@ function perbaruiVisibilitasDetailByZoom() {
 
     if (tampilkanDetail && bolehGaris) {
         if (!map.hasLayer(layerGaris)) map.addLayer(layerGaris);
+        if (typeof layerGaris.bringToFront === 'function') layerGaris.bringToFront();
     } else {
         if (map.hasLayer(layerGaris)) map.removeLayer(layerGaris);
     }
@@ -843,13 +844,21 @@ function muatDataQGIS() {
             return res.json();
         })
         .then(data => {
+            if (!data || !Array.isArray(data.features)) {
+                throw new Error("Format data/jalan.geojson bukan FeatureCollection valid");
+            }
             geojsonGarisRaw = data;
             layerGaris.clearLayers();
             layerGaris.addData(data);
-            if (!map.hasLayer(layerGaris)) layerGaris.addTo(map);
             perbaruiVisibilitasDetailByZoom();
         })
-        .catch(err => console.warn(err.message));
+        .catch(err => {
+            console.warn(err.message);
+            if (geojsonGarisRaw && layerGaris.getLayers().length === 0) {
+                layerGaris.addData(geojsonGarisRaw);
+            }
+            perbaruiVisibilitasDetailByZoom();
+        });
 }
 
 muatDataQGIS();
