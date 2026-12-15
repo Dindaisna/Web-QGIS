@@ -461,11 +461,11 @@ let layerBangunan = L.geoJSON(null, {
 }).addTo(map);
 
 const WARNA_JALAN = {
-    kecamatan: { color: '#eab308', weight: 3.4, dashArray: null }, // Jalan Kecamatan (Kuning)
-    desa:      { color: '#ef4444', weight: 2.6, dashArray: null }, // Jalan Desa (Merah / Oranye)
-    rw:        { color: '#22c55e', weight: 2.2, dashArray: null }, // Jalan RW (Hijau)
-    rt:        { color: '#f472b6', weight: 1.8, dashArray: null }, // Jalan RT (Merah Muda)
-    lainnya:   { color: '#94a3b8', weight: 1.7, dashArray: null }  // Lainnya (Abu-abu)
+    kecamatan: { color: '#eab308', weight: 3.4, dashArray: null },
+    desa:      { color: '#ef4444', weight: 2.6, dashArray: null },
+    rw:        { color: '#22c55e', weight: 2.2, dashArray: null },
+    rt:        { color: '#f472b6', weight: 1.8, dashArray: null },
+    lainnya:   { color: '#94a3b8', weight: 1.7, dashArray: null }
 };
 
 function ambilJenisJalan(props = {}) {
@@ -778,16 +778,24 @@ function muatDataQGIS() {
         .then(data => layerBatas.addData(data))
         .catch(() => {});
 
-    fetch('data/bangunanswg.geojson')
-        .then(res => {
-            if (!res.ok) throw new Error("Gagal memuat data/bangunanswg.geojson: " + res.status);
-            return res.json();
-        })
-        .then(data => {
-            layerBangunan.clearLayers();
-            layerBangunan.addData(data);
-        })
-        .catch(err => console.warn(err.message));
+    const fileBangunan = [
+        'data/bangunanswg.geojson',
+        'data/bangunanKR.geojson',
+        'data/bangunanSBNG.geojson'
+    ];
+
+    layerBangunan.clearLayers();
+    fileBangunan.forEach(pathFile => {
+        fetch(pathFile)
+            .then(res => {
+                if (!res.ok) throw new Error("Gagal memuat " + pathFile + ": " + res.status);
+                return res.json();
+            })
+            .then(data => {
+                layerBangunan.addData(data);
+            })
+            .catch(err => console.warn(err.message));
+    });
 
     fetch('data/fasilitas.geojson')
         .then(res => { if (!res.ok) throw new Error(); return res.json(); })
