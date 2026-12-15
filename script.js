@@ -21,9 +21,17 @@ const DAFTAR_17_KELURAHAN = [
     "Tribhuana"
 ];
 
+const googleMaps = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}', {
+    subdomains: '0123', maxZoom: 20, attribution: 'Map data &copy; Google'
+}).addTo(map);
+
+const googleHybrid = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=id&x={x}&y={y}&z={z}', {
+    subdomains: '0123', maxZoom: 20, attribution: 'Map data &copy; Google'
+});
+
 const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
-}).addTo(map);
+});
 
 const satelit = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     attribution: 'Tiles &copy; Esri'
@@ -38,6 +46,8 @@ const darkMap = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/
 });
 
 L.control.layers({
+    "Google Maps": googleMaps,
+    "Google Satelit (Hybrid)": googleHybrid,
     "Peta Jalan (OSM)": osm,
     "Citra Satelit": satelit,
     "Topografi / Kontur": topo,
@@ -257,6 +267,15 @@ function tampilkanDetailDiBawah(properties, judul) {
     infoPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+const WARNA_DESA = {
+    'Badakarya': '#a6cee3', 'Bondolharjo': '#b2df8a', 'Danakerta': '#fdbf6f',
+    'Jembangan': '#cab2d6', 'Karangsari': '#fb9a99', 'Kecepit': '#ffff99',
+    'Kelapa': '#8dd3c7', 'Mlaya': '#bebada', 'Petuguran': '#fccde5',
+    'Punggelan': '#d9d9d9', 'Purwasana': '#ccebc5', 'Sambong': '#ffed6f',
+    'Sawangan': '#e5c494', 'Sidarata': '#b3cde3', 'Tanjungtirta': '#decbe4',
+    'Tlaga': '#fed9a6', 'Tribhuana': '#c7e9c0'
+};
+
 const PALET_BIRU_WILAYAH = [
     '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6',
     '#dbeafe', '#7dd3fc', '#38bdf8', '#2563eb',
@@ -295,22 +314,20 @@ function updateChoroplethLegend() {
 
 function styleDesa(feature) {
     const props = feature.properties || {};
+    const nama = samakanNamaWilayah(ambilNamaDesa(props));
+    const idx = Number(props._idx || 0) % PALET_BIRU_WILAYAH.length;
+    let warna, opa;
     if (!selectedField) {
-        const idx = Number(props._idx || 0) % PALET_BIRU_WILAYAH.length;
-        return {
-            color: '#1e3a8a',
-            weight: 1.5,
-            fillColor: PALET_BIRU_WILAYAH[idx],
-            fillOpacity: 0.72
-        };
+        warna = WARNA_DESA[nama] || PALET_BIRU_WILAYAH[idx];
+        opa = 0.6;
+    } else {
+        warna = getColorByValue(props[selectedField]);
+        opa = 0.7;
     }
-    const val = props[selectedField];
-    return {
-        color: '#0b1f3a',
-        weight: 1.6,
-        fillColor: getColorByValue(val),
-        fillOpacity: 0.78
-    };
+    if (nama === 'Sawangan') {
+        return { stroke: true, color: '#e31a1c', weight: 4, dashArray: '20, 4', fill: true, fillColor: warna, fillOpacity: 0 };
+    }
+    return { stroke: false, fill: true, fillColor: warna, fillOpacity: opa };
 }
 
 function buatPopupDesa(props, nama) {
@@ -350,13 +367,14 @@ let layerDesa = L.geoJSON(null, {
                 direction: 'center',
                 className: 'desa-label-tooltip'
             })
-                .setContent(namaWilayah)
+                .setContent('Desa ' + namaWilayah)
                 .setLatLng(center)
                 .addTo(labelGroup);
         }
 
         layer.on('mouseover', function () {
-            this.setStyle({ weight: 3.2, fillOpacity: 0.9 });
+            if (samakanNamaWilayah(namaWilayah) === 'Sawangan') this.setStyle({ weight: 6 });
+            else this.setStyle({ fillOpacity: 0.85 });
         });
         layer.on('mouseout', function () {
             layerDesa.resetStyle(this);
@@ -370,6 +388,16 @@ let layerDesa = L.geoJSON(null, {
             }
         });
     }
+}).addTo(map);
+
+map.createPane('paneBatas');
+map.getPane('paneBatas').style.zIndex = 450;
+map.getPane('paneBatas').style.pointerEvents = 'none';
+
+let layerBatas = L.geoJSON(null, {
+    pane: 'paneBatas',
+    interactive: false,
+    style: () => ({ color: '#e31a1c', weight: 4, opacity: 1, dashArray: '16, 8' })
 }).addTo(map);
 
 let layerFasilitas = L.geoJSON(null, {
@@ -400,11 +428,7 @@ let layerFasilitas = L.geoJSON(null, {
 }).addTo(map);
 
 let layerGaris = L.geoJSON(null, {
-    style: () => ({
-        color: '#0284c7',
-        weight: 2.5,
-        opacity: 0.85
-    }),
+    style: () => ({ color: '#06abda', weight: 1.5, opacity: 0.8 }),
     onEachFeature: function (feature, layer) {
         const props = feature.properties || {};
         const nama = props.NAMA || props.NAMOBJ || props.JALAN || "Jaringan Garis";
@@ -413,7 +437,7 @@ let layerGaris = L.geoJSON(null, {
             tampilkanDetailDiBawah(props, nama);
         });
     }
-}).addTo(map);
+});
 
 function renderDaftarDesa() {
     const container = document.getElementById('daftarDesaList');
@@ -638,6 +662,11 @@ function muatDataQGIS() {
         .then(data => terapkanDataWilayah(data, true))
         .catch(() => terapkanDataWilayah(buatPreview17Wilayah(), false));
 
+    fetch('data/batas_garis.geojson')
+        .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+        .then(data => layerBatas.addData(data))
+        .catch(() => {});
+
     fetch('data/fasilitas.geojson')
         .then(res => { if (!res.ok) throw new Error(); return res.json(); })
         .then(data => {
@@ -730,7 +759,10 @@ map.on('click', (e) => {
     }
 });
 
-document.getElementById('toggleDesa').addEventListener('change', e => e.target.checked ? map.addLayer(layerDesa) : map.removeLayer(layerDesa));
+document.getElementById('toggleDesa').addEventListener('change', e => {
+    if (e.target.checked) { map.addLayer(layerDesa); map.addLayer(layerBatas); }
+    else { map.removeLayer(layerDesa); map.removeLayer(layerBatas); }
+});
 document.getElementById('toggleLabelDesa').addEventListener('change', e => e.target.checked ? map.addLayer(labelGroup) : map.removeLayer(labelGroup));
 document.getElementById('toggleFasilitas').addEventListener('change', e => e.target.checked ? map.addLayer(layerFasilitas) : map.removeLayer(layerFasilitas));
 document.getElementById('toggleGaris').addEventListener('change', e => e.target.checked ? map.addLayer(layerGaris) : map.removeLayer(layerGaris));
