@@ -21,6 +21,8 @@ const DAFTAR_17_KELURAHAN = [
     "Tribhuana"
 ];
 
+const DESA_TARGET_4 = ["Sawangan", "Karangsari", "Sambong", "Tribhuana"];
+
 const googleMaps = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}', {
     subdomains: '0123', maxZoom: 20, attribution: 'Map data &copy; Google'
 }).addTo(map);
@@ -430,7 +432,6 @@ let layerBatas = L.geoJSON(null, {
     style: () => ({ color: '#e31a1c', weight: 4, opacity: 1, dashArray: '16, 8' })
 }).addTo(map);
 
-// Layer poligon bangunan (bangunanswg.geojson) di atas layer desa
 map.createPane('paneBangunan');
 map.getPane('paneBangunan').style.zIndex = 440;
 
@@ -455,6 +456,31 @@ let layerBangunan = L.geoJSON(null, {
         layer.on('click', function () {
             if (measureType) return;
             tampilkanDetailDiBawah(props, label);
+        });
+    }
+}).addTo(map);
+
+// Pane jalan di atas bangunan (445 > 440) agar garis jalan terlihat jelas
+map.createPane('paneJalan');
+map.getPane('paneJalan').style.zIndex = 445;
+
+let layerGaris = L.geoJSON(null, {
+    pane: 'paneJalan',
+    style: () => ({
+        color: '#0284c7',
+        weight: 2.2,
+        opacity: 0.92
+    }),
+    onEachFeature: function (feature, layer) {
+        const props = feature.properties || {};
+        const nama = props.NAMA || props.NAMOBJ || props.JALAN || props.NAME || "Jaringan Jalan";
+        const desa = samakanNamaWilayah(
+            props.DESA ?? props.KELURAHAN ?? props.WILAYAH ?? props.WADMKD ?? ''
+        );
+        layer.bindPopup(`<b>${nama}</b>${desa && desa !== 'Wilayah' ? `<br><small>Wilayah: ${desa}</small>` : ''}`);
+        layer.on('click', function () {
+            if (measureType) return;
+            tampilkanDetailDiBawah(props, nama);
         });
     }
 }).addTo(map);
@@ -485,18 +511,6 @@ let layerFasilitas = L.geoJSON(null, {
         });
     }
 }).addTo(map);
-
-let layerGaris = L.geoJSON(null, {
-    style: () => ({ color: '#06abda', weight: 1.5, opacity: 0.8 }),
-    onEachFeature: function (feature, layer) {
-        const props = feature.properties || {};
-        const nama = props.NAMA || props.NAMOBJ || props.JALAN || "Jaringan Garis";
-        layer.bindPopup(`<b>${nama}</b>`);
-        layer.on('click', function () {
-            tampilkanDetailDiBawah(props, nama);
-        });
-    }
-});
 
 function renderDaftarDesa() {
     const container = document.getElementById('daftarDesaList');
@@ -760,12 +774,23 @@ function muatDataQGIS() {
         });
 
     fetch('data/jalan.geojson')
-        .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+        .then(res => {
+            if (!res.ok) throw new Error("Gagal memuat data/jalan.geojson: " + res.status);
+            return res.json();
+        })
         .then(data => {
             geojsonGarisRaw = data;
-            layerGaris.addData(data);
+            const features = data.features || [];
+            const filtered = features.filter(f => {
+                const p = f.properties || {};
+                const rawDesa = p.DESA ?? p.KELURAHAN ?? p.WILAYAH ?? p.WADMKD ?? p.NAMA ?? '';
+                return DESA_TARGET_4.includes(samakanNamaWilayah(rawDesa));
+            });
+
+            layerGaris.clearLayers();
+            layerGaris.addData(filtered.length > 0 ? { type: "FeatureCollection", features: filtered } : data);
         })
-        .catch(() => {});
+        .catch(err => console.warn(err.message));
 }
 
 muatDataQGIS();
