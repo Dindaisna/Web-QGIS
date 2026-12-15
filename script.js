@@ -414,7 +414,7 @@ let layerDesa = L.geoJSON(null, {
             layerDesa.resetStyle(this);
         });
         layer.on('click', function () {
-            if (measureType) return;
+            if (typeof measureType !== 'undefined' && measureType) return;
             if (quickKelurahanSelect) quickKelurahanSelect.value = namaWilayah;
             const judulEl = document.getElementById('judulModePeta');
             if (judulEl) judulEl.textContent = `Peta Kelurahan ${namaWilayah}`;
@@ -458,7 +458,7 @@ let layerBangunan = L.geoJSON(null, {
         const label = props.NAMA || props.NAMOBJ || props.BUILDING || props.NAME || "Bangunan";
         layer.bindPopup(`<b>${label}</b><br><small>Wilayah: ${namaDesa || '-'}</small>`);
         layer.on('click', function () {
-            if (measureType) return;
+            if (typeof measureType !== 'undefined' && measureType) return;
             tampilkanDetailDiBawah(props, label);
         });
     }
@@ -520,7 +520,7 @@ let layerGaris = L.geoJSON(null, {
             `<b>${nama}</b><br><small>Jenis: ${jenis}${desa && desa !== 'Wilayah' ? ` • Desa ${desa}` : ''}</small>`
         );
         layer.on('click', function () {
-            if (measureType) return;
+            if (typeof measureType !== 'undefined' && measureType) return;
             tampilkanDetailDiBawah(props, nama);
         });
     }
@@ -857,10 +857,12 @@ function muatDataQGIS() {
             geojsonGarisRaw = data;
             layerGaris.clearLayers();
             layerGaris.addData(data);
-            if (!map.hasLayer(layerGaris)) layerGaris.addTo(map);
             perbaruiVisibilitasDetailByZoom();
         })
-        .catch(err => console.warn(err.message));
+        .catch(err => {
+            console.warn(err.message);
+            perbaruiVisibilitasDetailByZoom();
+        });
 }
 
 muatDataQGIS();
