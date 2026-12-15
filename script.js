@@ -22,7 +22,7 @@ const DAFTAR_17_KELURAHAN = [
 ];
 
 const DESA_TARGET_4 = ["Sawangan", "Karangsari", "Sambong", "Tribhuana"];
-const MIN_ZOOM_DETAIL = 14; // Batas minimal zoom agar bangunan & jalan tampil
+const MIN_ZOOM_DETAIL = 12; // Batas minimal zoom agar bangunan & jalan tampil
 
 const googleMaps = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}', {
     subdomains: '0123', maxZoom: 20, attribution: 'Map data &copy; Google'
@@ -843,15 +843,8 @@ function muatDataQGIS() {
         })
         .then(data => {
             geojsonGarisRaw = data;
-            const features = data.features || [];
-            const filtered = features.filter(f => {
-                const p = f.properties || {};
-                const rawDesa = p.DESA ?? p.KELURAHAN ?? p.WILAYAH ?? p.WADMKD ?? p.NAMA ?? '';
-                return DESA_TARGET_4.includes(samakanNamaWilayah(rawDesa));
-            });
-
             layerGaris.clearLayers();
-            layerGaris.addData(filtered.length > 0 ? { type: "FeatureCollection", features: filtered } : data);
+            layerGaris.addData(data);
             perbaruiVisibilitasDetailByZoom();
         })
         .catch(err => console.warn(err.message));
