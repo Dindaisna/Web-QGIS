@@ -403,13 +403,8 @@ let layerDesa = L.geoJSON(null, {
         }
 
         layer.on('mouseover', function () {
-            if (samakanNamaWilayah(namaWilayah) === 'Sawangan') {
-                this.setStyle({ weight: 5, fillOpacity: 0.75 });
-            } else {
-                this.setStyle({ weight: 2.5, color: '#0f172a', fillOpacity: 0.8 });
-            }
-        });
-        layer.on('mouseout', function () {
+            this.setStyle({ fillOpacity: 0.85 });
+        });        layer.on('mouseout', function () {
             layerDesa.resetStyle(this);
         });
         layer.on('click', function () {
