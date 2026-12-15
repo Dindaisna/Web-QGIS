@@ -494,37 +494,65 @@ function ambilJenisJalan(props = {}) {
     return 'lainnya';
 }
 
-map.createPane('paneJalan');
-map.getPane('paneJalan').style.zIndex = 460;
+const URUTAN_JALAN = ['lainnya', 'rt', 'rw', 'desa', 'kecamatan'];
+const ZINDEX_JALAN = {
+    lainnya:   456,
+    rt:        457,
+    rw:        458,
+    desa:      459,
+    kecamatan: 460
+};
+const subLayerGaris = {};
 
-let layerGaris = L.geoJSON(null, {
-    pane: 'paneJalan',
-    style: function (feature) {
-        const jenis = ambilJenisJalan(feature.properties || {});
-        const cfg = WARNA_JALAN[jenis] || WARNA_JALAN.lainnya;
-        return {
+URUTAN_JALAN.forEach((jenis) => {
+    const namaPane = `paneJalan_${jenis}`;
+    map.createPane(namaPane);
+    map.getPane(namaPane).style.zIndex = ZINDEX_JALAN[jenis];
+
+    const cfg = WARNA_JALAN[jenis] || WARNA_JALAN.lainnya;
+    subLayerGaris[jenis] = L.geoJSON(null, {
+        pane: namaPane,
+        style: () => ({
             color: cfg.color,
             weight: cfg.weight,
             dashArray: cfg.dashArray,
             opacity: 0.92
-        };
-    },
-    onEachFeature: function (feature, layer) {
-        const props = feature.properties || {};
-        const nama = props.NAMA || props.NAMOBJ || props.JALAN || props.NAME || "Jaringan Jalan";
-        const jenis = ambilJenisJalan(props).toUpperCase();
-        const desa = samakanNamaWilayah(
-            props.DESA ?? props.KELURAHAN ?? props.WILAYAH ?? props.WADMKD ?? ''
-        );
-        layer.bindPopup(
-            `<b>${nama}</b><br><small>Jenis: ${jenis}${desa && desa !== 'Wilayah' ? ` • Desa ${desa}` : ''}</small>`
-        );
-        layer.on('click', function () {
-            if (typeof measureType !== 'undefined' && measureType) return;
-            tampilkanDetailDiBawah(props, nama);
-        });
-    }
+        }),
+        onEachFeature: function (feature, layer) {
+            const props = feature.properties || {};
+            const nama = props.NAMA || props.NAMOBJ || props.JALAN || props.NAME || "Jaringan Jalan";
+            const desa = samakanNamaWilayah(
+                props.DESA ?? props.KELURAHAN ?? props.WILAYAH ?? props.WADMKD ?? ''
+            );
+            layer.bindPopup(
+                `<b>${nama}</b><br><small>Jenis: ${jenis.toUpperCase()}${desa && desa !== 'Wilayah' ? ` • Desa ${desa}` : ''}</small>`
+            );
+            layer.on('click', function () {
+                if (typeof measureType !== 'undefined' && measureType) return;
+                tampilkanDetailDiBawah(props, nama);
+            });
+        }
+    });
 });
+
+function isiLayerGaris(geojson) {
+    URUTAN_JALAN.forEach((jenis) => subLayerGaris[jenis].clearLayers());
+    const kelompok = { lainnya: [], rt: [], rw: [], desa: [], kecamatan: [] };
+
+    (geojson?.features || []).forEach((feat) => {
+        const jenis = ambilJenisJalan(feat.properties || {});
+        (kelompok[jenis] || kelompok.lainnya).push(feat);
+    });
+
+    URUTAN_JALAN.forEach((jenis) => {
+        if (kelompok[jenis].length) {
+            subLayerGaris[jenis].addData({
+                type: "FeatureCollection",
+                features: kelompok[jenis]
+            });
+        }
+    });
+}
 
 function perbaruiVisibilitasDetailByZoom() {
     const zoomSaatIni = map.getZoom();
@@ -542,12 +570,16 @@ function perbaruiVisibilitasDetailByZoom() {
         if (map.hasLayer(layerBangunan)) map.removeLayer(layerBangunan);
     }
 
-    if (tampilkanDetail && bolehGaris) {
-        if (!map.hasLayer(layerGaris)) map.addLayer(layerGaris);
-        if (typeof layerGaris.bringToFront === 'function') layerGaris.bringToFront();
-    } else {
-        if (map.hasLayer(layerGaris)) map.removeLayer(layerGaris);
-    }
+    URUTAN_JALAN.forEach((jenis) => {
+        const lyr = subLayerGaris[jenis];
+        if (!lyr) return;
+        if (tampilkanDetail && bolehGaris) {
+            if (!map.hasLayer(lyr)) map.addLayer(lyr);
+            if (typeof lyr.bringToFront === 'function') lyr.bringToFront();
+        } else {
+            if (map.hasLayer(lyr)) map.removeLayer(lyr);
+        }
+    });
 }
 
 let layerFasilitas = L.geoJSON(null, {
@@ -855,8 +887,7 @@ function muatDataQGIS() {
         })
         .then(data => {
             geojsonGarisRaw = data;
-            layerGaris.clearLayers();
-            layerGaris.addData(data);
+            isiLayerGaris(data);
             perbaruiVisibilitasDetailByZoom();
         })
         .catch(err => {
