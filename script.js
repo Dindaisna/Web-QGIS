@@ -585,10 +585,10 @@ function perbaruiVisibilitasDetailByZoom() {
 let layerFasilitas = L.geoJSON(null, {
     pointToLayer: function (feature, latlng) {
         const props = feature.properties || {};
-        const kategori = (props.KATEGORI || props.Kategori || props.kategori || props.amenity || "").toLowerCase();
+        const kategori = (props.KATEGORI || props.Kategori || props.kategori || "").toLowerCase();
         let warna = "#dc2626";
-        if (kategori.includes("pendidikan") || kategori.includes("sekolah") || kategori.includes("school")) warna = "#2563eb";
-        if (kategori.includes("kesehatan") || kategori.includes("puskesmas") || kategori.includes("clinic") || kategori.includes("hospital")) warna = "#16a34a";
+        if (kategori.includes("pendidikan") || kategori.includes("sekolah")) warna = "#2563eb";
+        if (kategori.includes("kesehatan") || kategori.includes("puskesmas")) warna = "#16a34a";
 
         return L.circleMarker(latlng, {
             radius: 7,
@@ -601,9 +601,8 @@ let layerFasilitas = L.geoJSON(null, {
     },
     onEachFeature: function (feature, layer) {
         const props = feature.properties || {};
-        const nama = props.NAMA || props.Nama || props.nama || props.name || "Titik Lokasi";
-        const kategori = props.KATEGORI || props.Kategori || props.kategori || props.amenity || "";
-        layer.bindPopup(`<b>${nama}</b><br><small>${kategori}</small>`);
+        const nama = props.NAMA || props.Nama || props.nama || "Titik Lokasi";
+        layer.bindPopup(`<b>${nama}</b><br><small>${props.KATEGORI || ''}</small>`);
         layer.on('click', function () {
             tampilkanDetailDiBawah(props, nama);
         });
@@ -757,7 +756,7 @@ document.getElementById('kategoriFilter')?.addEventListener('change', (e) => {
         type: "FeatureCollection",
         features: geojsonFasilitasRaw.features.filter(f => {
             if (val === 'all') return true;
-            const kat = (f.properties.KATEGORI || f.properties.Kategori || f.properties.kategori || f.properties.amenity || "").toLowerCase();
+            const kat = (f.properties.KATEGORI || f.properties.Kategori || "").toLowerCase();
             return kat.includes(val);
         })
     };
@@ -856,32 +855,170 @@ function muatDataQGIS() {
         'data/bangunanTrb.geojson'
     ];
 
-    const filePoint = [
-        'data/Point_kr.geojson',
-        'data/Point_trb.geojson',
-        'data/Point_sbng.geojson'
-    ];
-
-    geojsonFasilitasRaw = {
-        type: "FeatureCollection",
-        features: [...previewFasilitas.features]
-    };
-    layerFasilitas.clearLayers();
-    layerFasilitas.addData(geojsonFasilitasRaw);
-
-    filePoint.forEach((url) => {
-        fetch(url)
-            .then((res) => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    layerBangunan.clearLayers();
+    fileBangunan.forEach(pathFile => {
+        fetch(pathFile)
+            .then(res => {
+                if (!res.ok) throw new Error("Gagal memuat " + pathFile + ": " + res.status);
                 return res.json();
             })
-            .then((data) => {
-                if (!data || !Array.isArray(data.features)) return;
-                geojsonFasilitasRaw.features.push(...data.features);
-                layerFasilitas.addData(data);
+            .then(data => {
+                layerBangunan.addData(data);
+                perbaruiVisibilitasDetailByZoom();
             })
-            .catch((err) => {
-                console.warn(`Gagal memuat ${url}:`, err);
-            });
+            .catch(err => console.warn(err.message));
     });
+
+    fetch('data/fasilitas.geojson')
+        .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+        .then(data => {
+            geojsonFasilitasRaw = data;
+            layerFasilitas.addData(data);
+        })
+        .catch(() => {
+            geojsonFasilitasRaw = previewFasilitas;
+            layerFasilitas.addData(previewFasilitas);
+        });
+
+    fetch('data/jalan.geojson')
+        .then(res => {
+            if (!res.ok) throw new Error("Gagal memuat data/jalan.geojson: " + res.status);
+            return res.json();
+        })
+        .then(data => {
+            geojsonGarisRaw = data;
+            isiLayerGaris(data);
+            perbaruiVisibilitasDetailByZoom();
+        })
+        .catch(err => {
+            console.warn(err.message);
+            perbaruiVisibilitasDetailByZoom();
+        });
+}
+
+muatDataQGIS();
+map.on('zoomend', perbaruiVisibilitasDetailByZoom);
+map.whenReady(perbaruiVisibilitasDetailByZoom);
+
+map.on('mousemove', (e) => {
+    const coordEl = document.getElementById('coordBar');
+    if (coordEl) {
+        coordEl.textContent = `Lat: ${e.latlng.lat.toFixed(5)} | Lng: ${e.latlng.lng.toFixed(5)}`;
+    }
+});
+
+let measureType = null;
+let measurePoints = [];
+let measureShape = null;
+
+function hitungLuasMeterPersegi(latlngs) {
+    if (latlngs.length < 3) return 0;
+    const rad = Math.PI / 180;
+    const R = 6378137;
+    let area = 0;
+    for (let i = 0; i < latlngs.length; i++) {
+        const p1 = latlngs[i];
+        const p2 = latlngs[(i + 1) % latlngs.length];
+        area += (p2.lng - p1.lng) * rad * (2 + Math.sin(p1.lat * rad) + Math.sin(p2.lat * rad));
+    }
+    return Math.abs(area * R * R / 2);
+}
+
+document.getElementById('measureDistBtn')?.addEventListener('click', function () {
+    measureType = measureType === 'dist' ? null : 'dist';
+    measurePoints = [];
+    if (measureShape) map.removeLayer(measureShape);
+    this.classList.toggle('active', measureType === 'dist');
+    document.getElementById('measureAreaBtn')?.classList.remove('active');
+    const resEl = document.getElementById('measureResult');
+    if (resEl) resEl.textContent = measureType ? "Klik titik-titik jalur di peta." : "Mode ukur dimatikan.";
+});
+
+document.getElementById('measureAreaBtn')?.addEventListener('click', function () {
+    measureType = measureType === 'area' ? null : 'area';
+    measurePoints = [];
+    if (measureShape) map.removeLayer(measureShape);
+    this.classList.toggle('active', measureType === 'area');
+    document.getElementById('measureDistBtn')?.classList.remove('active');
+    const resEl = document.getElementById('measureResult');
+    if (resEl) resEl.textContent = measureType ? "Klik minimal 3 titik area di peta." : "Mode ukur dimatikan.";
+});
+
+document.getElementById('clearMeasureBtn')?.addEventListener('click', () => {
+    measureType = null;
+    measurePoints = [];
+    if (measureShape) map.removeLayer(measureShape);
+    document.getElementById('measureDistBtn')?.classList.remove('active');
+    document.getElementById('measureAreaBtn')?.classList.remove('active');
+    const resEl = document.getElementById('measureResult');
+    if (resEl) resEl.textContent = "Hasil pengukuran dihapus.";
+});
+
+map.on('click', (e) => {
+    if (!measureType) return;
+    measurePoints.push(e.latlng);
+    if (measureShape) map.removeLayer(measureShape);
+
+    const resEl = document.getElementById('measureResult');
+    if (measureType === 'dist') {
+        measureShape = L.polyline(measurePoints, { color: '#dc2626', weight: 3 }).addTo(map);
+        let total = 0;
+        for (let i = 1; i < measurePoints.length; i++) total += measurePoints[i - 1].distanceTo(measurePoints[i]);
+        const teks = `${total.toFixed(0)} m (${(total / 1000).toFixed(2)} km)`;
+        if (resEl) resEl.textContent = `Jarak: ${teks}`;
+        tampilkanDetailDiBawah({ Mode: "Ukur Jarak", "Jumlah Titik": measurePoints.length, "Total Jarak": teks }, "Pengukuran Jarak");
+    } else if (measureType === 'area') {
+        measureShape = L.polygon(measurePoints, { color: '#16a34a', fillOpacity: 0.25 }).addTo(map);
+        const m2 = hitungLuasMeterPersegi(measurePoints);
+        const teks = `${m2.toFixed(0)} m² (${(m2 / 10000).toFixed(2)} Ha)`;
+        if (resEl) resEl.textContent = `Luas: ${teks}`;
+        tampilkanDetailDiBawah({ Mode: "Ukur Luas", "Jumlah Titik": measurePoints.length, "Total Luas": teks }, "Pengukuran Luas");
+    }
+});
+
+document.getElementById('toggleDesa')?.addEventListener('change', e => {
+    if (e.target.checked) { map.addLayer(layerDesa); map.addLayer(layerBatas); }
+    else { map.removeLayer(layerDesa); map.removeLayer(layerBatas); }
+});
+document.getElementById('toggleLabelDesa')?.addEventListener('change', e => e.target.checked ? map.addLayer(labelGroup) : map.removeLayer(labelGroup));
+document.getElementById('toggleFasilitas')?.addEventListener('change', e => e.target.checked ? map.addLayer(layerFasilitas) : map.removeLayer(layerFasilitas));
+document.getElementById('toggleBangunan')?.addEventListener('change', perbaruiVisibilitasDetailByZoom);
+document.getElementById('toggleGaris')?.addEventListener('change', perbaruiVisibilitasDetailByZoom);
+
+document.getElementById('resetBtn')?.addEventListener('click', setModePetaKecamatan);
+document.getElementById('myLocBtn')?.addEventListener('click', () => map.locate({ setView: true, maxZoom: 15 }));
+document.getElementById('printBtn')?.addEventListener('click', () => window.print());
+document.getElementById('fullscreenBtn')?.addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+});
+
+document.getElementById('searchBtn')?.addEventListener('click', cariLokasi);
+document.getElementById('searchInput')?.addEventListener('keypress', e => { if (e.key === 'Enter') cariLokasi(); });
+
+function cariLokasi() {
+    const keyword = document.getElementById('searchInput')?.value.toLowerCase().trim();
+    if (!keyword) return;
+
+    let ditemukan = false;
+    for (const item of daftarLayerWilayah) {
+        if (JSON.stringify(item.feature.properties || {}).toLowerCase().includes(keyword)) {
+            arahkanKeKelurahan(item.nama);
+            ditemukan = true;
+            break;
+        }
+    }
+
+    if (!ditemukan) {
+        layerFasilitas.eachLayer(layer => {
+            if (JSON.stringify(layer.feature.properties).toLowerCase().includes(keyword) && !ditemukan) {
+                map.setView(layer.getLatLng(), 16);
+                layer.openPopup();
+                tampilkanDetailDiBawah(layer.feature.properties, layer.feature.properties.NAMA || "Fasilitas");
+                ditemukan = true;
+            }
+        });
+    }
+
+    if (!ditemukan) alert("Data '" + keyword + "' tidak ditemukan.");
 }
