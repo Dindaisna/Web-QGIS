@@ -22,6 +22,7 @@ const DAFTAR_17_KELURAHAN = [
 ];
 
 const DESA_TARGET_4 = ["Sawangan", "Karangsari", "Sambong", "Tribhuana"];
+const MIN_ZOOM_DETAIL = 14; // Batas minimal zoom agar bangunan & jalan tampil
 
 const googleMaps = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}', {
     subdomains: '0123', maxZoom: 20, attribution: 'Map data &copy; Google'
@@ -181,6 +182,7 @@ function setModePetaKecamatan() {
         } else {
             map.setView(PUNGGELAN_CENTER, 12);
         }
+        perbaruiVisibilitasDetailByZoom();
     }, 180);
 }
 
@@ -217,6 +219,7 @@ function arahkanKeKelurahan(namaKelurahan) {
                 Keterangan: "Poligon spesifik belum cocok di file GeoJSON, menampilkan cakupan peta kecamatan."
             }, `Kelurahan ${namaKelurahan}`);
         }
+        perbaruiVisibilitasDetailByZoom();
     }, 250);
 }
 
@@ -239,6 +242,7 @@ window.addEventListener('load', () => {
     setTimeout(() => {
         map.invalidateSize();
         if (layerDesa.getBounds && layerDesa.getBounds().isValid()) map.fitBounds(layerDesa.getBounds());
+        perbaruiVisibilitasDetailByZoom();
     }, 250);
 });
 
@@ -458,7 +462,7 @@ let layerBangunan = L.geoJSON(null, {
             tampilkanDetailDiBawah(props, label);
         });
     }
-}).addTo(map);
+});
 
 const WARNA_JALAN = {
     kecamatan: { color: '#eab308', weight: 3.4, dashArray: null },
@@ -510,7 +514,30 @@ let layerGaris = L.geoJSON(null, {
             tampilkanDetailDiBawah(props, nama);
         });
     }
-}).addTo(map);
+});
+
+function perbaruiVisibilitasDetailByZoom() {
+    const zoomSaatIni = map.getZoom();
+    const tampilkanDetail = zoomSaatIni >= MIN_ZOOM_DETAIL;
+
+    const cekBangunan = document.getElementById('toggleBangunan');
+    const bolehBangunan = cekBangunan ? cekBangunan.checked : true;
+
+    const cekGaris = document.getElementById('toggleGaris');
+    const bolehGaris = cekGaris ? cekGaris.checked : true;
+
+    if (tampilkanDetail && bolehBangunan) {
+        if (!map.hasLayer(layerBangunan)) map.addLayer(layerBangunan);
+    } else {
+        if (map.hasLayer(layerBangunan)) map.removeLayer(layerBangunan);
+    }
+
+    if (tampilkanDetail && bolehGaris) {
+        if (!map.hasLayer(layerGaris)) map.addLayer(layerGaris);
+    } else {
+        if (map.hasLayer(layerGaris)) map.removeLayer(layerGaris);
+    }
+}
 
 let layerFasilitas = L.geoJSON(null, {
     pointToLayer: function (feature, latlng) {
@@ -793,6 +820,7 @@ function muatDataQGIS() {
             })
             .then(data => {
                 layerBangunan.addData(data);
+                perbaruiVisibilitasDetailByZoom();
             })
             .catch(err => console.warn(err.message));
     });
@@ -824,11 +852,14 @@ function muatDataQGIS() {
 
             layerGaris.clearLayers();
             layerGaris.addData(filtered.length > 0 ? { type: "FeatureCollection", features: filtered } : data);
+            perbaruiVisibilitasDetailByZoom();
         })
         .catch(err => console.warn(err.message));
 }
 
 muatDataQGIS();
+map.on('zoomend', perbaruiVisibilitasDetailByZoom);
+map.whenReady(perbaruiVisibilitasDetailByZoom);
 
 map.on('mousemove', (e) => {
     const coordEl = document.getElementById('coordBar');
@@ -912,7 +943,8 @@ document.getElementById('toggleDesa')?.addEventListener('change', e => {
 });
 document.getElementById('toggleLabelDesa')?.addEventListener('change', e => e.target.checked ? map.addLayer(labelGroup) : map.removeLayer(labelGroup));
 document.getElementById('toggleFasilitas')?.addEventListener('change', e => e.target.checked ? map.addLayer(layerFasilitas) : map.removeLayer(layerFasilitas));
-document.getElementById('toggleGaris')?.addEventListener('change', e => e.target.checked ? map.addLayer(layerGaris) : map.removeLayer(layerGaris));
+document.getElementById('toggleBangunan')?.addEventListener('change', perbaruiVisibilitasDetailByZoom);
+document.getElementById('toggleGaris')?.addEventListener('change', perbaruiVisibilitasDetailByZoom);
 
 document.getElementById('resetBtn')?.addEventListener('click', setModePetaKecamatan);
 document.getElementById('myLocBtn')?.addEventListener('click', () => map.locate({ setView: true, maxZoom: 15 }));
