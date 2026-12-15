@@ -139,16 +139,16 @@ DAFTAR_17_KELURAHAN.forEach(nama => {
     quickKelurahanSelect.appendChild(opt);
 });
 
-btnPetaKelurahan.addEventListener('click', (e) => {
+btnPetaKelurahan?.addEventListener('click', (e) => {
     e.stopPropagation();
     menu17Kelurahan.classList.toggle('show');
 });
 
 document.addEventListener('click', () => {
-    menu17Kelurahan.classList.remove('show');
+    menu17Kelurahan?.classList.remove('show');
 });
 
-quickKelurahanSelect.addEventListener('change', (e) => {
+quickKelurahanSelect?.addEventListener('change', (e) => {
     if (e.target.value) arahkanKeKelurahan(e.target.value);
 });
 
@@ -165,9 +165,11 @@ function cariLayerWilayah(namaTarget) {
 }
 
 function setModePetaKecamatan() {
-    quickKelurahanSelect.value = "";
-    document.getElementById('judulModePeta').textContent = "Peta Kecamatan Punggelan";
-    document.getElementById('subjudulModePeta').textContent = "Menampilkan seluruh wilayah kecamatan • Klik kelurahan untuk zoom & lihat detail";
+    if (quickKelurahanSelect) quickKelurahanSelect.value = "";
+    const judulEl = document.getElementById('judulModePeta');
+    const subjudulEl = document.getElementById('subjudulModePeta');
+    if (judulEl) judulEl.textContent = "Peta Kecamatan Punggelan";
+    if (subjudulEl) subjudulEl.textContent = "Menampilkan seluruh wilayah kecamatan • Klik kelurahan untuk zoom & lihat detail";
     document.querySelectorAll('.desa-chip').forEach(c => c.classList.remove('active-chip'));
 
     setTimeout(() => {
@@ -182,14 +184,16 @@ function setModePetaKecamatan() {
 
 function arahkanKeKelurahan(namaKelurahan) {
     const petaSec = document.getElementById('peta-section');
-    petaSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    petaSec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     document.querySelectorAll('.main-nav a').forEach(a => a.classList.remove('active'));
-    btnPetaKelurahan.classList.add('active');
-    quickKelurahanSelect.value = namaKelurahan;
+    btnPetaKelurahan?.classList.add('active');
+    if (quickKelurahanSelect) quickKelurahanSelect.value = namaKelurahan;
 
-    document.getElementById('judulModePeta').textContent = `Peta Kelurahan ${namaKelurahan}`;
-    document.getElementById('subjudulModePeta').textContent = `Fokus peta wilayah ${namaKelurahan}, Kecamatan Punggelan`;
+    const judulEl = document.getElementById('judulModePeta');
+    const subjudulEl = document.getElementById('subjudulModePeta');
+    if (judulEl) judulEl.textContent = `Peta Kelurahan ${namaKelurahan}`;
+    if (subjudulEl) subjudulEl.textContent = `Fokus peta wilayah ${namaKelurahan}, Kecamatan Punggelan`;
 
     document.querySelectorAll('.desa-chip').forEach(c => {
         c.classList.toggle('active-chip', c.dataset.desa === namaKelurahan);
@@ -200,6 +204,7 @@ function arahkanKeKelurahan(namaKelurahan) {
         const ditemukan = cariLayerWilayah(namaKelurahan);
         if (ditemukan && ditemukan.layer.getBounds && ditemukan.layer.getBounds().isValid()) {
             map.fitBounds(ditemukan.layer.getBounds(), { maxZoom: 14 });
+            ditemukan.layer.openPopup();
             tampilkanDetailDiBawah(ditemukan.feature.properties, `Kelurahan ${namaKelurahan}`);
         } else if (layerDesa.getBounds && layerDesa.getBounds().isValid()) {
             map.fitBounds(layerDesa.getBounds());
@@ -216,9 +221,9 @@ function arahkanKeKelurahan(namaKelurahan) {
 document.querySelectorAll('.main-nav a').forEach(link => {
     link.addEventListener('click', () => {
         document.querySelectorAll('.main-nav a').forEach(a => a.classList.remove('active'));
-        btnPetaKelurahan.classList.remove('active');
+        btnPetaKelurahan?.classList.remove('active');
         link.classList.add('active');
-        topNavMenu.classList.remove('mobile-open');
+        topNavMenu?.classList.remove('mobile-open');
 
         if (link.id === 'navPetaKecamatan') {
             setModePetaKecamatan();
@@ -246,17 +251,19 @@ const visitChevron = document.getElementById('visitChevron');
 if (visitToggle) {
     const jumlahKunjungan = Number(localStorage.getItem('punggelan_visit_count') || 0) + 1;
     localStorage.setItem('punggelan_visit_count', jumlahKunjungan);
-    document.getElementById('visitNumber').textContent = jumlahKunjungan;
+    const visitNumEl = document.getElementById('visitNumber');
+    if (visitNumEl) visitNumEl.textContent = jumlahKunjungan;
 
     visitToggle.addEventListener('click', () => {
         const tersembunyi = visitBody.style.display === 'none';
         visitBody.style.display = tersembunyi ? 'flex' : 'none';
-        visitChevron.textContent = tersembunyi ? '⌄' : '⌃';
+        if (visitChevron) visitChevron.textContent = tersembunyi ? '⌄' : '⌃';
     });
 }
 
 function tampilkanDetailDiBawah(properties, judul) {
     const infoPanel = document.getElementById('infoPanel');
+    if (!infoPanel) return;
     let html = `<h3>Detail Info — ${judul}</h3><table class="attr-table">`;
     for (const [key, value] of Object.entries(properties || {})) {
         if (key === '_idx') continue;
@@ -297,6 +304,7 @@ function getColorByValue(val) {
 
 function updateChoroplethLegend() {
     const legendEl = document.getElementById('choroplethLegend');
+    if (!legendEl) return;
     if (!selectedField) {
         legendEl.style.display = 'none';
         return;
@@ -312,22 +320,43 @@ function updateChoroplethLegend() {
     legendEl.style.display = 'block';
 }
 
+// Perbaikan utama: semua desa memiliki garis batas (stroke: true) agar batas antar-desa terlihat jelas
 function styleDesa(feature) {
     const props = feature.properties || {};
     const nama = samakanNamaWilayah(ambilNamaDesa(props));
     const idx = Number(props._idx || 0) % PALET_BIRU_WILAYAH.length;
     let warna, opa;
+
     if (!selectedField) {
         warna = WARNA_DESA[nama] || PALET_BIRU_WILAYAH[idx];
-        opa = 0.6;
+        opa = 0.55;
     } else {
         warna = getColorByValue(props[selectedField]);
         opa = 0.7;
     }
+
     if (nama === 'Sawangan') {
-        return { stroke: true, color: '#e31a1c', weight: 4, dashArray: '20, 4', fill: true, fillColor: warna, fillOpacity: 0 };
+        return {
+            stroke: true,
+            color: '#e31a1c',
+            weight: 3,
+            opacity: 1,
+            dashArray: '10, 5',
+            fill: true,
+            fillColor: warna,
+            fillOpacity: opa
+        };
     }
-    return { stroke: false, fill: true, fillColor: warna, fillOpacity: opa };
+
+    return {
+        stroke: true,
+        color: '#1e293b',
+        weight: 1.5,
+        opacity: 0.85,
+        fill: true,
+        fillColor: warna,
+        fillOpacity: opa
+    };
 }
 
 function buatPopupDesa(props, nama) {
@@ -365,7 +394,8 @@ let layerDesa = L.geoJSON(null, {
             L.tooltip({
                 permanent: true,
                 direction: 'center',
-                className: 'desa-label-tooltip'
+                className: 'desa-label-tooltip',
+                interactive: false
             })
                 .setContent('Desa ' + namaWilayah)
                 .setLatLng(center)
@@ -373,15 +403,20 @@ let layerDesa = L.geoJSON(null, {
         }
 
         layer.on('mouseover', function () {
-            if (samakanNamaWilayah(namaWilayah) === 'Sawangan') this.setStyle({ weight: 6 });
-            else this.setStyle({ fillOpacity: 0.85 });
+            if (samakanNamaWilayah(namaWilayah) === 'Sawangan') {
+                this.setStyle({ weight: 5, fillOpacity: 0.75 });
+            } else {
+                this.setStyle({ weight: 2.5, color: '#0f172a', fillOpacity: 0.8 });
+            }
         });
         layer.on('mouseout', function () {
             layerDesa.resetStyle(this);
         });
         layer.on('click', function () {
-            quickKelurahanSelect.value = namaWilayah;
-            document.getElementById('judulModePeta').textContent = `Peta Kelurahan ${namaWilayah}`;
+            if (measureType) return;
+            if (quickKelurahanSelect) quickKelurahanSelect.value = namaWilayah;
+            const judulEl = document.getElementById('judulModePeta');
+            if (judulEl) judulEl.textContent = `Peta Kelurahan ${namaWilayah}`;
             tampilkanDetailDiBawah(props, `Kelurahan ${namaWilayah}`);
             if (layer.getBounds && layer.getBounds().isValid()) {
                 map.fitBounds(layer.getBounds(), { maxZoom: 14 });
@@ -441,6 +476,7 @@ let layerGaris = L.geoJSON(null, {
 
 function renderDaftarDesa() {
     const container = document.getElementById('daftarDesaList');
+    if (!container) return;
     container.innerHTML = "";
 
     DAFTAR_17_KELURAHAN.forEach(nama => {
@@ -457,9 +493,14 @@ function renderDaftarDesa() {
 function updateDataDanInfografis(geojson) {
     if (!geojson || !geojson.features) return;
     const total = geojson.features.length;
-    document.getElementById('kpiKelurahan').textContent = total;
-    document.getElementById('infoTotalWilayah').textContent = total;
-    document.getElementById('statJumlahDesa').textContent = `${total} Wilayah`;
+    const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+    };
+
+    setText('kpiKelurahan', total);
+    setText('infoTotalWilayah', total);
+    setText('statJumlahDesa', `${total} Wilayah`);
 
     let sumPdd = 0;
     let adaPdd = false;
@@ -483,20 +524,22 @@ function updateDataDanInfografis(geojson) {
     const teksPdd = adaPdd ? sumPdd.toLocaleString('id-ID') : "Data QGIS";
     const teksLuas = adaLuas ? `${sumLuas.toLocaleString('id-ID')} Ha` : "Data QGIS";
 
-    document.getElementById('kpiPenduduk').textContent = teksPdd;
-    document.getElementById('kpiLuas').textContent = teksLuas;
-    document.getElementById('infoTotalPenduduk').textContent = teksPdd;
-    document.getElementById('infoTotalLuas').textContent = teksLuas;
+    setText('kpiPenduduk', teksPdd);
+    setText('kpiLuas', teksLuas);
+    setText('infoTotalPenduduk', teksPdd);
+    setText('infoTotalLuas', teksLuas);
 }
 
 function renderGrafikInfografis(field) {
-    if (!geojsonDesaRaw || !field || typeof Chart === 'undefined') return;
-    document.getElementById('infoVariabelAktif').textContent = field;
+    const canvas = document.getElementById('desaChart');
+    if (!geojsonDesaRaw || !field || typeof Chart === 'undefined' || !canvas) return;
+    const varEl = document.getElementById('infoVariabelAktif');
+    if (varEl) varEl.textContent = field;
 
     const labels = geojsonDesaRaw.features.map(f => ambilNamaDesa(f.properties));
     const values = geojsonDesaRaw.features.map(f => Number(f.properties[field]) || 0);
 
-    const ctx = document.getElementById('desaChart').getContext('2d');
+    const ctx = canvas.getContext('2d');
     if (desaChartInstance) desaChartInstance.destroy();
 
     desaChartInstance = new Chart(ctx, {
@@ -523,13 +566,15 @@ function renderGrafikInfografis(field) {
     });
 }
 
-document.getElementById('chartFieldSelect').addEventListener('change', (e) => {
+document.getElementById('chartFieldSelect')?.addEventListener('change', (e) => {
     renderGrafikInfografis(e.target.value);
 });
 
 function isiDropdownKolomAngka(geojson) {
     const attrSelect = document.getElementById('attrSelect');
     const chartSelect = document.getElementById('chartFieldSelect');
+    if (!attrSelect || !chartSelect) return;
+
     attrSelect.innerHTML = '<option value="">-- Warna Standar --</option>';
     chartSelect.innerHTML = '';
 
@@ -552,7 +597,7 @@ function isiDropdownKolomAngka(geojson) {
     }
 }
 
-document.getElementById('attrSelect').addEventListener('change', (e) => {
+document.getElementById('attrSelect')?.addEventListener('change', (e) => {
     selectedField = e.target.value;
     if (selectedField && geojsonDesaRaw) {
         const values = geojsonDesaRaw.features
@@ -567,7 +612,7 @@ document.getElementById('attrSelect').addEventListener('change', (e) => {
     updateChoroplethLegend();
 });
 
-document.getElementById('kategoriFilter').addEventListener('change', (e) => {
+document.getElementById('kategoriFilter')?.addEventListener('change', (e) => {
     const val = e.target.value;
     layerFasilitas.clearLayers();
     if (!geojsonFasilitasRaw) return;
@@ -640,8 +685,9 @@ function terapkanDataWilayah(data, dariQGIS) {
     renderDaftarDesa();
     updateDataDanInfografis(data);
 
-    if (dariQGIS) {
-        document.getElementById('statusSumber').textContent = "Data QGIS Aktif";
+    const statusEl = document.getElementById('statusSumber');
+    if (dariQGIS && statusEl) {
+        statusEl.textContent = "Data QGIS Aktif";
     }
 
     setModePetaKecamatan();
@@ -690,8 +736,10 @@ function muatDataQGIS() {
 muatDataQGIS();
 
 map.on('mousemove', (e) => {
-    document.getElementById('coordBar').textContent =
-        `Lat: ${e.latlng.lat.toFixed(5)} | Lng: ${e.latlng.lng.toFixed(5)}`;
+    const coordEl = document.getElementById('coordBar');
+    if (coordEl) {
+        coordEl.textContent = `Lat: ${e.latlng.lat.toFixed(5)} | Lng: ${e.latlng.lng.toFixed(5)}`;
+    }
 });
 
 let measureType = null;
@@ -711,31 +759,34 @@ function hitungLuasMeterPersegi(latlngs) {
     return Math.abs(area * R * R / 2);
 }
 
-document.getElementById('measureDistBtn').addEventListener('click', function () {
+document.getElementById('measureDistBtn')?.addEventListener('click', function () {
     measureType = measureType === 'dist' ? null : 'dist';
     measurePoints = [];
     if (measureShape) map.removeLayer(measureShape);
     this.classList.toggle('active', measureType === 'dist');
-    document.getElementById('measureAreaBtn').classList.remove('active');
-    document.getElementById('measureResult').textContent = measureType ? "Klik titik-titik jalur di peta." : "Mode ukur dimatikan.";
+    document.getElementById('measureAreaBtn')?.classList.remove('active');
+    const resEl = document.getElementById('measureResult');
+    if (resEl) resEl.textContent = measureType ? "Klik titik-titik jalur di peta." : "Mode ukur dimatikan.";
 });
 
-document.getElementById('measureAreaBtn').addEventListener('click', function () {
+document.getElementById('measureAreaBtn')?.addEventListener('click', function () {
     measureType = measureType === 'area' ? null : 'area';
     measurePoints = [];
     if (measureShape) map.removeLayer(measureShape);
     this.classList.toggle('active', measureType === 'area');
-    document.getElementById('measureDistBtn').classList.remove('active');
-    document.getElementById('measureResult').textContent = measureType ? "Klik minimal 3 titik area di peta." : "Mode ukur dimatikan.";
+    document.getElementById('measureDistBtn')?.classList.remove('active');
+    const resEl = document.getElementById('measureResult');
+    if (resEl) resEl.textContent = measureType ? "Klik minimal 3 titik area di peta." : "Mode ukur dimatikan.";
 });
 
-document.getElementById('clearMeasureBtn').addEventListener('click', () => {
+document.getElementById('clearMeasureBtn')?.addEventListener('click', () => {
     measureType = null;
     measurePoints = [];
     if (measureShape) map.removeLayer(measureShape);
-    document.getElementById('measureDistBtn').classList.remove('active');
-    document.getElementById('measureAreaBtn').classList.remove('active');
-    document.getElementById('measureResult').textContent = "Hasil pengukuran dihapus.";
+    document.getElementById('measureDistBtn')?.classList.remove('active');
+    document.getElementById('measureAreaBtn')?.classList.remove('active');
+    const resEl = document.getElementById('measureResult');
+    if (resEl) resEl.textContent = "Hasil pengukuran dihapus.";
 });
 
 map.on('click', (e) => {
@@ -743,46 +794,48 @@ map.on('click', (e) => {
     measurePoints.push(e.latlng);
     if (measureShape) map.removeLayer(measureShape);
 
+    const resEl = document.getElementById('measureResult');
     if (measureType === 'dist') {
         measureShape = L.polyline(measurePoints, { color: '#dc2626', weight: 3 }).addTo(map);
         let total = 0;
         for (let i = 1; i < measurePoints.length; i++) total += measurePoints[i - 1].distanceTo(measurePoints[i]);
         const teks = `${total.toFixed(0)} m (${(total / 1000).toFixed(2)} km)`;
-        document.getElementById('measureResult').textContent = `Jarak: ${teks}`;
+        if (resEl) resEl.textContent = `Jarak: ${teks}`;
         tampilkanDetailDiBawah({ Mode: "Ukur Jarak", "Jumlah Titik": measurePoints.length, "Total Jarak": teks }, "Pengukuran Jarak");
     } else if (measureType === 'area') {
         measureShape = L.polygon(measurePoints, { color: '#16a34a', fillOpacity: 0.25 }).addTo(map);
         const m2 = hitungLuasMeterPersegi(measurePoints);
         const teks = `${m2.toFixed(0)} m² (${(m2 / 10000).toFixed(2)} Ha)`;
-        document.getElementById('measureResult').textContent = `Luas: ${teks}`;
+        if (resEl) resEl.textContent = `Luas: ${teks}`;
         tampilkanDetailDiBawah({ Mode: "Ukur Luas", "Jumlah Titik": measurePoints.length, "Total Luas": teks }, "Pengukuran Luas");
     }
 });
 
-document.getElementById('toggleDesa').addEventListener('change', e => {
+document.getElementById('toggleDesa')?.addEventListener('change', e => {
     if (e.target.checked) { map.addLayer(layerDesa); map.addLayer(layerBatas); }
     else { map.removeLayer(layerDesa); map.removeLayer(layerBatas); }
 });
-document.getElementById('toggleLabelDesa').addEventListener('change', e => e.target.checked ? map.addLayer(labelGroup) : map.removeLayer(labelGroup));
-document.getElementById('toggleFasilitas').addEventListener('change', e => e.target.checked ? map.addLayer(layerFasilitas) : map.removeLayer(layerFasilitas));
-document.getElementById('toggleGaris').addEventListener('change', e => e.target.checked ? map.addLayer(layerGaris) : map.removeLayer(layerGaris));
+document.getElementById('toggleLabelDesa')?.addEventListener('change', e => e.target.checked ? map.addLayer(labelGroup) : map.removeLayer(labelGroup));
+document.getElementById('toggleFasilitas')?.addEventListener('change', e => e.target.checked ? map.addLayer(layerFasilitas) : map.removeLayer(layerFasilitas));
+document.getElementById('toggleGaris')?.addEventListener('change', e => e.target.checked ? map.addLayer(layerGaris) : map.removeLayer(layerGaris));
 
-document.getElementById('resetBtn').addEventListener('click', setModePetaKecamatan);
-document.getElementById('myLocBtn').addEventListener('click', () => map.locate({ setView: true, maxZoom: 15 }));
-document.getElementById('printBtn').addEventListener('click', () => window.print());
-document.getElementById('fullscreenBtn').addEventListener('click', () => {
+document.getElementById('resetBtn')?.addEventListener('click', setModePetaKecamatan);
+document.getElementById('myLocBtn')?.addEventListener('click', () => map.locate({ setView: true, maxZoom: 15 }));
+document.getElementById('printBtn')?.addEventListener('click', () => window.print());
+document.getElementById('fullscreenBtn')?.addEventListener('click', () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen();
     else document.exitFullscreen();
 });
 
-document.getElementById('searchBtn').addEventListener('click', cariLokasi);
-document.getElementById('searchInput').addEventListener('keypress', e => { if (e.key === 'Enter') cariLokasi(); });
+document.getElementById('searchBtn')?.addEventListener('click', cariLokasi);
+document.getElementById('searchInput')?.addEventListener('keypress', e => { if (e.key === 'Enter') cariLokasi(); });
 
 function cariLokasi() {
-    const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+    const keyword = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
     if (!keyword) return;
 
     let ditemukan = false;
+
     for (const item of daftarLayerWilayah) {
         if (JSON.stringify(item.feature.properties || {}).toLowerCase().includes(keyword)) {
             arahkanKeKelurahan(item.nama);
@@ -793,14 +846,35 @@ function cariLokasi() {
 
     if (!ditemukan) {
         layerFasilitas.eachLayer(layer => {
-            if (JSON.stringify(layer.feature.properties).toLowerCase().includes(keyword) && !ditemukan) {
-                map.setView(layer.getLatLng(), 16);
+            if (ditemukan) return;
+            const props = layer.feature?.properties || {};
+            if (JSON.stringify(props).toLowerCase().includes(keyword)) {
+                if (layer.getLatLng) {
+                    map.setView(layer.getLatLng(), 15);
+                }
                 layer.openPopup();
-                tampilkanDetailDiBawah(layer.feature.properties, layer.feature.properties.NAMA || "Fasilitas");
+                tampilkanDetailDiBawah(props, props.NAMA || props.Nama || props.nama || "Lokasi");
                 ditemukan = true;
             }
         });
     }
 
-    if (!ditemukan) alert("Data '" + keyword + "' tidak ditemukan.");
+    if (!ditemukan) {
+        layerGaris.eachLayer(layer => {
+            if (ditemukan) return;
+            const props = layer.feature?.properties || {};
+            if (JSON.stringify(props).toLowerCase().includes(keyword)) {
+                if (layer.getBounds && layer.getBounds().isValid()) {
+                    map.fitBounds(layer.getBounds(), { maxZoom: 15 });
+                }
+                layer.openPopup();
+                tampilkanDetailDiBawah(props, props.NAMA || props.NAMOBJ || props.JALAN || "Jaringan Garis");
+                ditemukan = true;
+            }
+        });
+    }
+
+    if (!ditemukan) {
+        alert(`Lokasi atau wilayah "${keyword}" tidak ditemukan.`);
+    }
 }

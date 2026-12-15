@@ -682,11 +682,21 @@ body {
     box-shadow: none;
     color: #111111;
     font-weight: 800;
-    font-size: 14px;
+    font-size: 13px;
     white-space: nowrap;
+    pointer-events: none !important;
+    user-select: none;
     text-shadow:
         -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff,
         0 -2px 0 #fff, 0 2px 0 #fff, -2px 0 0 #fff, 2px 0 0 #fff;
+}
+
+.desa-label-tooltip::before {
+    display: none;
+}
+
+path.leaflet-interactive:focus {
+    outline: none;
 }
 
 @media print {
@@ -785,5 +795,8 @@ body {
         left: 12px;
         bottom: 12px;
         width: 124px;
+    }
+    .desa-label-tooltip {
+        font-size: 10px;
     }
 }
