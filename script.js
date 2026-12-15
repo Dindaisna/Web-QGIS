@@ -808,7 +808,8 @@ function muatDataQGIS() {
     const fileBangunan = [
         'data/bangunanswg.geojson',
         'data/bangunanKR.geojson',
-        'data/bangunanSBNG.geojson'
+        'data/bangunanSBNG.geojson',
+        'data/bangunanTrb.geojson'
     ];
 
     layerBangunan.clearLayers();
