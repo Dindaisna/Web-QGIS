@@ -460,24 +460,51 @@ let layerBangunan = L.geoJSON(null, {
     }
 }).addTo(map);
 
-// Pane jalan di atas bangunan (445 > 440) agar garis jalan terlihat jelas
+const WARNA_JALAN = {
+    kecamatan: { color: '#eab308', weight: 3.4, dashArray: null }, // Jalan Kecamatan (Kuning)
+    desa:      { color: '#ef4444', weight: 2.6, dashArray: null }, // Jalan Desa (Merah / Oranye)
+    rw:        { color: '#22c55e', weight: 2.2, dashArray: null }, // Jalan RW (Hijau)
+    rt:        { color: '#f472b6', weight: 1.8, dashArray: null }, // Jalan RT (Merah Muda)
+    lainnya:   { color: '#94a3b8', weight: 1.7, dashArray: null }  // Lainnya (Abu-abu)
+};
+
+function ambilJenisJalan(props = {}) {
+    const kelas = String(props.KELAS ?? props.kelas ?? '').toLowerCase().trim();
+    const nama  = String(props.NAMA ?? props.nama ?? props.NAMOBJ ?? '').toLowerCase().trim();
+    const teks  = `${kelas} ${nama}`;
+
+    if (teks.includes('kecamatan')) return 'kecamatan';
+    if (teks.includes('desa'))      return 'desa';
+    if (teks.includes('rw'))        return 'rw';
+    if (teks.includes('rt'))        return 'rt';
+    return 'lainnya';
+}
+
 map.createPane('paneJalan');
 map.getPane('paneJalan').style.zIndex = 445;
 
 let layerGaris = L.geoJSON(null, {
     pane: 'paneJalan',
-    style: () => ({
-        color: '#0284c7',
-        weight: 2.2,
-        opacity: 0.92
-    }),
+    style: function (feature) {
+        const jenis = ambilJenisJalan(feature.properties || {});
+        const cfg = WARNA_JALAN[jenis] || WARNA_JALAN.lainnya;
+        return {
+            color: cfg.color,
+            weight: cfg.weight,
+            dashArray: cfg.dashArray,
+            opacity: 0.92
+        };
+    },
     onEachFeature: function (feature, layer) {
         const props = feature.properties || {};
         const nama = props.NAMA || props.NAMOBJ || props.JALAN || props.NAME || "Jaringan Jalan";
+        const jenis = ambilJenisJalan(props).toUpperCase();
         const desa = samakanNamaWilayah(
             props.DESA ?? props.KELURAHAN ?? props.WILAYAH ?? props.WADMKD ?? ''
         );
-        layer.bindPopup(`<b>${nama}</b>${desa && desa !== 'Wilayah' ? `<br><small>Wilayah: ${desa}</small>` : ''}`);
+        layer.bindPopup(
+            `<b>${nama}</b><br><small>Jenis: ${jenis}${desa && desa !== 'Wilayah' ? ` • Desa ${desa}` : ''}</small>`
+        );
         layer.on('click', function () {
             if (measureType) return;
             tampilkanDetailDiBawah(props, nama);
