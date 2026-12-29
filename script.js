@@ -23,6 +23,8 @@ const DAFTAR_17_KELURAHAN = [
 
 const DESA_TARGET_4 = ["Sawangan", "Karangsari", "Sambong", "Tribhuana"];
 const MIN_ZOOM_DETAIL = 14;
+const ZOOM_MAKS_KECAMATAN = 12; // <= 12 tampil PUNGGELAN, > 12 hilang
+const ZOOM_MIN_DESA = 13;       // >= 13 tampil Desa ..., < 13 hilang
 
 const googleMaps = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}', {
     subdomains: '0123', maxZoom: 20, attribution: 'Map data &copy; Google'
@@ -111,6 +113,8 @@ let fieldRange = { min: 0, max: 1 };
 let daftarLayerWilayah = [];
 let desaChartInstance = null;
 const labelGroup = L.layerGroup().addTo(map);
+const labelKecamatanGroup = L.layerGroup().addTo(map);
+let labelKecamatanSudahDibuat = false;
 
 const mobileMenuToggle = document.getElementById('mobileMenuToggle');
 const topNavMenu = document.getElementById('topNavMenu');
@@ -167,6 +171,53 @@ function cariLayerWilayah(namaTarget) {
     return null;
 }
 
+function buatLabelKecamatanPunggelan() {
+    if (labelKecamatanSudahDibuat) return;
+
+    let pusat = PUNGGELAN_CENTER;
+    if (typeof layerDesa !== 'undefined' && layerDesa.getBounds && layerDesa.getBounds().isValid()) {
+        pusat = layerDesa.getBounds().getCenter();
+    }
+
+    L.tooltip({
+        permanent: true,
+        direction: 'center',
+        className: 'kecamatan-label-tooltip',
+        interactive: false
+    })
+        .setContent('PUNGGELAN')
+        .setLatLng(pusat)
+        .addTo(labelKecamatanGroup);
+
+    labelKecamatanSudahDibuat = true;
+}
+
+function perbaruiLabelByZoom() {
+    const z = map.getZoom();
+    const bolehLabelDesa = document.getElementById('toggleLabelDesa')
+        ? document.getElementById('toggleLabelDesa').checked
+        : true;
+
+    if (z <= ZOOM_MAKS_KECAMATAN) {
+        buatLabelKecamatanPunggelan();
+        if (!map.hasLayer(labelKecamatanGroup)) {
+            map.addLayer(labelKecamatanGroup);
+        }
+    } else if (map.hasLayer(labelKecamatanGroup)) {
+        map.removeLayer(labelKecamatanGroup);
+    }
+
+    if (typeof labelGroup !== 'undefined') {
+        if (z >= ZOOM_MIN_DESA && bolehLabelDesa) {
+            if (!map.hasLayer(labelGroup)) {
+                map.addLayer(labelGroup);
+            }
+        } else if (map.hasLayer(labelGroup)) {
+            map.removeLayer(labelGroup);
+        }
+    }
+}
+
 function setModePetaKecamatan() {
     if (quickKelurahanSelect) quickKelurahanSelect.value = "";
     const judulEl = document.getElementById('judulModePeta');
@@ -183,6 +234,7 @@ function setModePetaKecamatan() {
             map.setView(PUNGGELAN_CENTER, 12);
         }
         perbaruiVisibilitasDetailByZoom();
+        perbaruiLabelByZoom();
     }, 180);
 }
 
@@ -220,6 +272,7 @@ function arahkanKeKelurahan(namaKelurahan) {
             }, `Kelurahan ${namaKelurahan}`);
         }
         perbaruiVisibilitasDetailByZoom();
+        perbaruiLabelByZoom();
     }, 250);
 }
 
@@ -243,6 +296,7 @@ window.addEventListener('load', () => {
         map.invalidateSize();
         if (layerDesa.getBounds && layerDesa.getBounds().isValid()) map.fitBounds(layerDesa.getBounds());
         perbaruiVisibilitasDetailByZoom();
+        perbaruiLabelByZoom();
     }, 250);
 });
 
@@ -585,10 +639,10 @@ function perbaruiVisibilitasDetailByZoom() {
 let layerFasilitas = L.geoJSON(null, {
     pointToLayer: function (feature, latlng) {
         const props = feature.properties || {};
-        const kategori = (props.KATEGORI || props.Kategori || props.kategori || "").toLowerCase();
+        const kategori = (props.KATEGORI || props.Kategori || props.kategori || props.amenity || "").toLowerCase();
         let warna = "#dc2626";
-        if (kategori.includes("pendidikan") || kategori.includes("sekolah")) warna = "#2563eb";
-        if (kategori.includes("kesehatan") || kategori.includes("puskesmas")) warna = "#16a34a";
+        if (kategori.includes("pendidikan") || kategori.includes("sekolah") || kategori.includes("school")) warna = "#2563eb";
+        if (kategori.includes("kesehatan") || kategori.includes("puskesmas") || kategori.includes("clinic") || kategori.includes("hospital")) warna = "#16a34a";
 
         return L.circleMarker(latlng, {
             radius: 7,
@@ -601,8 +655,9 @@ let layerFasilitas = L.geoJSON(null, {
     },
     onEachFeature: function (feature, layer) {
         const props = feature.properties || {};
-        const nama = props.NAMA || props.Nama || props.nama || "Titik Lokasi";
-        layer.bindPopup(`<b>${nama}</b><br><small>${props.KATEGORI || ''}</small>`);
+        const nama = props.NAMA || props.Nama || props.nama || props.name || "Titik Lokasi";
+        const kategori = props.KATEGORI || props.Kategori || props.kategori || props.amenity || "";
+        layer.bindPopup(`<b>${nama}</b><br><small>${kategori}</small>`);
         layer.on('click', function () {
             tampilkanDetailDiBawah(props, nama);
         });
@@ -756,7 +811,7 @@ document.getElementById('kategoriFilter')?.addEventListener('change', (e) => {
         type: "FeatureCollection",
         features: geojsonFasilitasRaw.features.filter(f => {
             if (val === 'all') return true;
-            const kat = (f.properties.KATEGORI || f.properties.Kategori || "").toLowerCase();
+            const kat = (f.properties.KATEGORI || f.properties.Kategori || f.properties.kategori || f.properties.amenity || "").toLowerCase();
             return kat.includes(val);
         })
     };
@@ -814,6 +869,8 @@ function terapkanDataWilayah(data, dariQGIS) {
     layerDesa.clearLayers();
     labelGroup.clearLayers();
     daftarLayerWilayah = [];
+    labelKecamatanSudahDibuat = false;
+    labelKecamatanGroup.clearLayers();
 
     layerDesa.addData(data);
     isiDropdownKolomAngka(data);
@@ -872,13 +929,51 @@ function muatDataQGIS() {
     fetch('data/fasilitas.geojson')
         .then(res => { if (!res.ok) throw new Error(); return res.json(); })
         .then(data => {
-            geojsonFasilitasRaw = data;
+            const existing = Array.isArray(geojsonFasilitasRaw?.features) ? geojsonFasilitasRaw.features : [];
+            const incoming = Array.isArray(data?.features) ? data.features : [];
+            geojsonFasilitasRaw = { type: "FeatureCollection", features: [...existing, ...incoming] };
             layerFasilitas.addData(data);
         })
         .catch(() => {
-            geojsonFasilitasRaw = previewFasilitas;
-            layerFasilitas.addData(previewFasilitas);
+            if (!geojsonFasilitasRaw || !Array.isArray(geojsonFasilitasRaw.features)) {
+                geojsonFasilitasRaw = previewFasilitas;
+                layerFasilitas.addData(previewFasilitas);
+            }
         });
+
+    // --- Tambahan: muat GeoJSON point Karangsari, Tribhuana, dan Sambong ---
+    const filePoint = [
+        'data/Point_kr.geojson',
+        'data/Point_trb.geojson',
+        'data/Point_sbng.geojson'
+    ];
+
+    if (typeof layerFasilitas !== 'undefined') {
+        if (!geojsonFasilitasRaw || !Array.isArray(geojsonFasilitasRaw.features)) {
+            geojsonFasilitasRaw = { type: "FeatureCollection", features: [] };
+        }
+
+        filePoint.forEach((pathPoint) => {
+            fetch(pathPoint)
+                .then((res) => {
+                    if (!res.ok) throw new Error("Gagal memuat " + pathPoint + ": " + res.status);
+                    return res.json();
+                })
+                .then((data) => {
+                    if (!data || !Array.isArray(data.features)) return;
+                    const validFeatures = data.features.filter(
+                        (f) => f && f.geometry && Array.isArray(f.geometry.coordinates)
+                    );
+                    if (!validFeatures.length) return;
+                    geojsonFasilitasRaw.features.push(...validFeatures);
+                    layerFasilitas.addData({
+                        type: "FeatureCollection",
+                        features: validFeatures
+                    });
+                })
+                .catch((err) => console.warn(err.message));
+        });
+    }
 
     fetch('data/jalan.geojson')
         .then(res => {
@@ -897,8 +992,14 @@ function muatDataQGIS() {
 }
 
 muatDataQGIS();
-map.on('zoomend', perbaruiVisibilitasDetailByZoom);
-map.whenReady(perbaruiVisibilitasDetailByZoom);
+map.on('zoomend', () => {
+    perbaruiVisibilitasDetailByZoom();
+    perbaruiLabelByZoom();
+});
+map.whenReady(() => {
+    perbaruiVisibilitasDetailByZoom();
+    setTimeout(perbaruiLabelByZoom, 400);
+});
 
 map.on('mousemove', (e) => {
     const coordEl = document.getElementById('coordBar');
@@ -906,39 +1007,6 @@ map.on('mousemove', (e) => {
         coordEl.textContent = `Lat: ${e.latlng.lat.toFixed(5)} | Lng: ${e.latlng.lng.toFixed(5)}`;
     }
 });
-// --- Tambahan: muat GeoJSON point Karangsari, Tribhuana, dan Sambong ---
-const filePoint = [
-    'data/Point_kr.geojson',
-    'data/Point_trb.geojson',
-    'data/Point_sbng.geojson'
-];
-
-if (typeof layerFasilitas !== 'undefined') {
-    if (!geojsonFasilitasRaw || !Array.isArray(geojsonFasilitasRaw.features)) {
-        geojsonFasilitasRaw = { type: "FeatureCollection", features: [] };
-    }
-
-    filePoint.forEach((pathPoint) => {
-        fetch(pathPoint)
-            .then((res) => {
-                if (!res.ok) throw new Error("Gagal memuat " + pathPoint + ": " + res.status);
-                return res.json();
-            })
-            .then((data) => {
-                if (!data || !Array.isArray(data.features)) return;
-                const validFeatures = data.features.filter(
-                    (f) => f && f.geometry && Array.isArray(f.geometry.coordinates)
-                );
-                if (!validFeatures.length) return;
-                geojsonFasilitasRaw.features.push(...validFeatures);
-                layerFasilitas.addData({
-                    type: "FeatureCollection",
-                    features: validFeatures
-                });
-            })
-            .catch((err) => console.warn(err.message));
-    });
-}
 
 let measureType = null;
 let measurePoints = [];
@@ -1013,7 +1081,9 @@ document.getElementById('toggleDesa')?.addEventListener('change', e => {
     if (e.target.checked) { map.addLayer(layerDesa); map.addLayer(layerBatas); }
     else { map.removeLayer(layerDesa); map.removeLayer(layerBatas); }
 });
-document.getElementById('toggleLabelDesa')?.addEventListener('change', e => e.target.checked ? map.addLayer(labelGroup) : map.removeLayer(labelGroup));
+document.getElementById('toggleLabelDesa')?.addEventListener('change', () => {
+    perbaruiLabelByZoom();
+});
 document.getElementById('toggleFasilitas')?.addEventListener('change', e => e.target.checked ? map.addLayer(layerFasilitas) : map.removeLayer(layerFasilitas));
 document.getElementById('toggleBangunan')?.addEventListener('change', perbaruiVisibilitasDetailByZoom);
 document.getElementById('toggleGaris')?.addEventListener('change', perbaruiVisibilitasDetailByZoom);
