@@ -24,7 +24,59 @@ const DAFTAR_17_KELURAHAN = [
 const DESA_TARGET_4 = ["Sawangan", "Karangsari", "Sambong", "Tribhuana"];
 const MIN_ZOOM_DETAIL = 14;
 const ZOOM_MAKS_KECAMATAN = 12; // <= 12 tampil PUNGGELAN, > 12 hilang
-const ZOOM_MIN_DESA = 13;       // >= 13 tampil Desa ..., < 13 hilang
+const ZOOM_MIN_DESA = 12;       // >= 12 tampil Desa ... (ubah ke 13 jika ingin sembunyi di zoom 12)
+
+// Suntikkan CSS label gaya QGIS agar tidak ada kotak putih bawaan Leaflet
+(function pasangStyleLabelQGIS() {
+    if (document.getElementById('styleLabelQGIS')) return;
+    const style = document.createElement('style');
+    style.id = 'styleLabelQGIS';
+    style.textContent = `
+        .leaflet-tooltip.kecamatan-label-tooltip,
+        .leaflet-tooltip.desa-label-tooltip {
+            background: transparent !important;
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .leaflet-tooltip.kecamatan-label-tooltip::before,
+        .leaflet-tooltip.desa-label-tooltip::before {
+            display: none !important;
+        }
+        .kecamatan-label-tooltip {
+            color: #1f2937 !important;
+            font-family: "Segoe UI", Arial, sans-serif !important;
+            font-weight: 700 !important;
+            font-size: 28px !important;
+            letter-spacing: 5px !important;
+            text-transform: uppercase;
+            text-shadow:
+                -2.5px -2.5px 0 #ffffff,
+                 2.5px -2.5px 0 #ffffff,
+                -2.5px  2.5px 0 #ffffff,
+                 2.5px  2.5px 0 #ffffff,
+                 0px    0px   8px rgba(255, 255, 255, 0.98) !important;
+            pointer-events: none;
+        }
+        .desa-label-tooltip {
+            color: #111827 !important;
+            font-family: "Segoe UI", Arial, sans-serif !important;
+            font-weight: 600 !important;
+            font-size: 12px !important;
+            letter-spacing: 0.2px;
+            text-shadow:
+                -1.8px -1.8px 0 #ffffff,
+                 1.8px -1.8px 0 #ffffff,
+                -1.8px  1.8px 0 #ffffff,
+                 1.8px  1.8px 0 #ffffff,
+                 0px    0px   5px rgba(255, 255, 255, 0.95) !important;
+            pointer-events: none;
+        }
+    `;
+    document.head.appendChild(style);
+})();
 
 const googleMaps = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}', {
     subdomains: '0123', maxZoom: 20, attribution: 'Map data &copy; Google'
