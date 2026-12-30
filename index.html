@@ -41,43 +41,89 @@
         <div class="hero-blue-overlay"></div>
 
         <div class="hero-center-box">
+            <div class="hero-eyebrow">WebGIS • Kabupaten Banjarnegara • WGS 84</div>
             <h1>Selamat Datang</h1>
-            <h2>Sistem Informasi & Peta Kecamatan Punggelan</h2>
-            <p>Portal informasi kewilayahan, data kependudukan, infografis, dan peta spasial 17 wilayah di Kecamatan Punggelan, Kabupaten Banjarnegara</p>
+            <h2>Sistem Informasi &amp; Peta Kecamatan Punggelan</h2>
+            <p>Portal informasi kewilayahan, data kependudukan, infografis, dan peta spasial 17 desa dengan fokus layer Sawangan.</p>
 
-            <!-- Ringkasan Dashboard Depan (Clean Light Strip) -->
-            <div class="hero-summary-strip" aria-label="Ringkasan data Kecamatan Punggelan">
-                <div class="summary-stat">
-                    <span class="summary-label">Cakupan Wilayah</span>
-                    <strong class="summary-value" id="heroKpiKelurahan">17</strong>
-                    <span class="summary-meta">Kelurahan / Desa</span>
-                </div>
-
-                <div class="summary-stat">
-                    <span class="summary-label">Estimasi Penduduk</span>
-                    <strong class="summary-value" id="heroKpiPenduduk">Data QGIS</strong>
-                    <span class="summary-meta">Kec. Punggelan</span>
-                </div>
-
-                <div class="summary-stat">
-                    <span class="summary-label">Luas Wilayah</span>
-                    <strong class="summary-value" id="heroKpiLuas">Data QGIS</strong>
-                    <span class="summary-meta">WGS 84 (EPSG:4326)</span>
-                </div>
-
-                <div class="summary-focus">
-                    <div class="focus-top">
-                        <span class="focus-badge">Fokus Desa</span>
-                        <span class="focus-title">Sawangan</span>
+            <div class="hero-deck-v2" aria-label="Dashboard ringkasan Kecamatan Punggelan">
+                <!-- Kartu 1: Penduduk + Mini Grafik Tren -->
+                <div class="deck-card deck-span-2">
+                    <div class="deck-head">
+                        <div>
+                            <span class="deck-kicker">Estimasi Penduduk</span>
+                            <div class="deck-big" id="heroKpiPenduduk">Data QGIS</div>
+                        </div>
+                        <span class="deck-pill pill-blue">17 Desa</span>
                     </div>
-                    <p class="focus-desc">
-                        Layer batas, bangunan, dan titik terhubung ke peta interaktif.
-                    </p>
-                    <div class="focus-actions">
-                        <button type="button" class="hero-btn-primary" onclick="arahkanKeKelurahan('Sawangan')">
-                            Buka Sawangan
-                        </button>
-                        <a href="#peta-section" class="hero-btn-ghost">Lihat Peta</a>
+                    <div class="deck-chart-box">
+                        <canvas id="heroPendudukChart"></canvas>
+                    </div>
+                    <div class="deck-foot">
+                        <span>Distribusi antar-desa (GeoJSON / QGIS)</span>
+                        <span id="heroTopDesa">Fokus: Sawangan</span>
+                    </div>
+                </div>
+
+                <!-- Kartu 2: Luas + Siluet Peta Sawangan -->
+                <div class="deck-card deck-span-2 deck-row-split">
+                    <div class="deck-split-left">
+                        <span class="deck-kicker">Luas Wilayah</span>
+                        <div class="deck-big" id="heroKpiLuas">Data QGIS</div>
+                        <p class="deck-sub">Cakupan <strong id="heroKpiKelurahan">17</strong> kelurahan/desa aktif dengan batas &amp; jaringan jalan.</p>
+                        <div class="deck-actions">
+                            <button type="button" class="deck-btn-primary" onclick="arahkanKeKelurahan('Sawangan')">
+                                Buka Sawangan →
+                            </button>
+                            <a href="#peta-section" class="deck-btn-soft">Peta</a>
+                        </div>
+                    </div>
+                    <div class="deck-map-preview" aria-hidden="true">
+                        <span class="preview-tag">Sawangan</span>
+                        <svg viewBox="0 0 180 120" class="sawangan-svg">
+                            <polygon points="22,88 45,32 98,18 156,42 146,96 86,108 38,102" fill="rgba(37,99,235,0.16)" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="6 4"/>
+                            <polygon points="62,74 84,42 126,48 120,86 78,90" fill="rgba(14,165,233,0.28)" stroke="#0284c7" stroke-width="2"/>
+                            <circle cx="94" cy="66" r="5" fill="#dc2626"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Kartu 3: Pintasan 4 Desa Target -->
+                <div class="deck-card">
+                    <span class="deck-kicker">Layer Detail</span>
+                    <div class="deck-med">4 Desa Target</div>
+                    <div class="deck-chips">
+                        <button type="button" onclick="arahkanKeKelurahan('Sawangan')">Sawangan</button>
+                        <button type="button" onclick="arahkanKeKelurahan('Karangsari')">Karangsari</button>
+                        <button type="button" onclick="arahkanKeKelurahan('Sambong')">Sambong</button>
+                        <button type="button" onclick="arahkanKeKelurahan('Tribhuana')">Tribhuana</button>
+                    </div>
+                </div>
+
+                <!-- Kartu 4: Status Zoom Label -->
+                <div class="deck-card">
+                    <span class="deck-kicker">Skala Label</span>
+                    <div class="deck-med">Auto Zoom</div>
+                    <div class="deck-meters">
+                        <div class="meter-row">
+                            <span>PUNGGELAN</span>
+                            <div class="meter-bar"><i style="width: 55%;"></i></div>
+                        </div>
+                        <div class="meter-row">
+                            <span>Desa</span>
+                            <div class="meter-bar"><i style="width: 85%; background:#0284c7;"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu 5: Layer Aktif -->
+                <div class="deck-card">
+                    <span class="deck-kicker">Struktur GIS</span>
+                    <div class="deck-med">3 Geometri</div>
+                    <div class="deck-badges">
+                        <span>Polygon</span>
+                        <span>Line</span>
+                        <span>Point</span>
                     </div>
                 </div>
             </div>
