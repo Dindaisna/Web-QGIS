@@ -44,6 +44,43 @@
             <h1>Selamat Datang</h1>
             <h2>Sistem Informasi & Peta Kecamatan Punggelan</h2>
             <p>Portal informasi kewilayahan, data kependudukan, infografis, dan peta spasial 17 wilayah di Kecamatan Punggelan, Kabupaten Banjarnegara</p>
+
+            <!-- Ringkasan Dashboard Depan (Clean Light Strip) -->
+            <div class="hero-summary-strip" aria-label="Ringkasan data Kecamatan Punggelan">
+                <div class="summary-stat">
+                    <span class="summary-label">Cakupan Wilayah</span>
+                    <strong class="summary-value" id="heroKpiKelurahan">17</strong>
+                    <span class="summary-meta">Kelurahan / Desa</span>
+                </div>
+
+                <div class="summary-stat">
+                    <span class="summary-label">Estimasi Penduduk</span>
+                    <strong class="summary-value" id="heroKpiPenduduk">Data QGIS</strong>
+                    <span class="summary-meta">Kec. Punggelan</span>
+                </div>
+
+                <div class="summary-stat">
+                    <span class="summary-label">Luas Wilayah</span>
+                    <strong class="summary-value" id="heroKpiLuas">Data QGIS</strong>
+                    <span class="summary-meta">WGS 84 (EPSG:4326)</span>
+                </div>
+
+                <div class="summary-focus">
+                    <div class="focus-top">
+                        <span class="focus-badge">Fokus Desa</span>
+                        <span class="focus-title">Sawangan</span>
+                    </div>
+                    <p class="focus-desc">
+                        Layer batas, bangunan, dan titik terhubung ke peta interaktif.
+                    </p>
+                    <div class="focus-actions">
+                        <button type="button" class="hero-btn-primary" onclick="arahkanKeKelurahan('Sawangan')">
+                            Buka Sawangan
+                        </button>
+                        <a href="#peta-section" class="hero-btn-ghost">Lihat Peta</a>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="visit-box" id="visitBox">
@@ -243,10 +280,6 @@
                     <tr><td>Sistem Koordinat Peta</td><td>WGS 84 (EPSG:4326)</td></tr>
                     <tr><td>Jenis Layer GIS</td><td>Polygon (Wilayah), Point (Fasilitas), Line (Jaringan)</td></tr>
                 </table>
-
-                <p style="margin-top: 12px;">
-                    Apabila file GeoJSON hasil ekspor QGIS (<code>batas_desa.geojson</code>, <code>fasilitas.geojson</code>, dan <code>jalan.geojson</code>) ditempatkan pada folder <code>data/</code>, sistem akan otomatis membaca data, grafik infografis, dan atribut terbaru dari QGIS.
-                </p>
             </div>
 
             <div class="info-card">
